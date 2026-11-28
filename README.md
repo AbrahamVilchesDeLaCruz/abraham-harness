@@ -20,7 +20,7 @@ A new project needs both steps. The `npx` command installs the tools, and `/proj
 1. Install the skills and agents for Claude Code, Codex and OpenCode, from the project's root:
 
    ```bash
-   npx github:AbrahamVilchesDeLaCruz/abraham-harness#v0.27.0
+   npx github:AbrahamVilchesDeLaCruz/abraham-harness#v0.27.1
    ```
 
    This creates `.agents/skills/`, `.claude/skills/`, the role agents and `skills-lock.json`. It does not create `AGENTS.md` or `docs/`.
@@ -44,8 +44,8 @@ It also refreshes `make/local.mk`, `dev.mk`, `prod.mk` and `code.mk`, so every p
 Run these commands in each project:
 
 ```bash
-npx github:AbrahamVilchesDeLaCruz/abraham-harness#v0.27.0 check    # exits with code 1 when an update is available
-npx github:AbrahamVilchesDeLaCruz/abraham-harness#v0.27.0 update   # reconciles to the wrapper release
+npx github:AbrahamVilchesDeLaCruz/abraham-harness#v0.27.1 check    # exits with code 1 when an update is available
+npx github:AbrahamVilchesDeLaCruz/abraham-harness#v0.27.1 update   # reconciles to the wrapper release
 ```
 
 Run `update` once to receive the new `harness-update` skill. For later upgrades, ask your agent to use `harness-update` from the project root; it checks the installation, runs the updater, reconciles reported legacy files without replacing project-owned content, and verifies the result. Commit the resulting `skills-lock.json` and generated files after review.

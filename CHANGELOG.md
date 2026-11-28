@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/): a major version changes a convention that existing projects must adapt to (before 1.0, a minor version may do so), a minor version adds skills or guidance, and a patch version fixes them.
 
+## 0.27.1
+
+- Embed review diagrams directly in pull requests as Mermaid Markdown when they help explain an architecture or flow change.
+
 ## 0.27.0
 
 - Keep product decisions human-led and run the technical phases autonomously, including scoped isolated work, recovery and final review of the accumulated feature.

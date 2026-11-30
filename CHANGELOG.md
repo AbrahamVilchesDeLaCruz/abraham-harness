@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/): a major version changes a convention that existing projects must adapt to (before 1.0, a minor version may do so), a minor version adds skills or guidance, and a patch version fixes them.
 
+## 0.28.0
+
+- Put the main evidence near the top of pull requests, compare the base and candidate under equivalent conditions, and refresh the description and verification as the candidate changes.
+
 ## 0.27.1
 
 - Embed review diagrams directly in pull requests as Mermaid Markdown when they help explain an architecture or flow change.

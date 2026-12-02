@@ -25,9 +25,9 @@ Use this skill when naming branches, integrating task/worktree branches, prepari
 | Change | Default route |
 |---|---|
 | Independent task worktree | Integrate into the existing working branch for the requested task |
-| `feat/*` or `fix/*` to the target integration branch | Use the target repository's merge policy |
-| Child `refactor/*` PR to a feature/fix branch | Use the chain method authorized for that parent; do not infer final-release policy |
-| Release/integration branch to production | Follow the target repository's protected release policy |
+| New feature, fix, refactor or maintenance task | Start its short-lived branch from up-to-date `main` |
+| Final task PR | Target `main` and squash-merge once required CI passes and merge is authorized |
+| Child task PR to its feature or fix branch | Use the method authorized for that parent |
 
 ## Execution Steps
 
@@ -44,4 +44,4 @@ Return source and target refs, chosen strategy, authorization scope, checks and 
 
 - `references/authorization.md` — target precedence and scoped authorization checklist.
 - `references/docs.md` — commit conventions and related guidance.
-- `git-workflow.md` in `engineering-conventions` — example branching and protection policy; use only where the target adopts it.
+- `git-workflow.md` in `engineering-conventions` — shared branching and protection guidance.

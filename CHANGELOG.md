@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/): a major version changes a convention that existing projects must adapt to (before 1.0, a minor version may do so), a minor version adds skills or guidance, and a patch version fixes them.
 
+## 0.29.0
+
+- Start task branches from `main` and squash-merge their final PRs directly into `main` by default. Run the harness CI suite on PRs to `main` and keep worktree integration within each task.
+
 ## 0.28.0
 
 - Put the main evidence near the top of pull requests, compare the base and candidate under equivalent conditions, and refresh the description and verification as the candidate changes.

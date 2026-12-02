@@ -27,4 +27,4 @@ Exact user-provided commands or an equivalent natural-language instruction are a
 
 ## Worktree and child-PR integration
 
-Task worktrees start from their declared base. The coordinator integrates their commits into the parent feature/fix branch when it is the existing working branch for the requested task, using project policy or a non-destructive method. A child PR such as `refactor/*` → `feat/*` is a separate edge from the eventual `feat/*` → integration-branch PR. Its title/label and squash/merge method come from the user's plan and target policy; do not require an unrelated issue or size exception by default.
+Task worktrees start from their declared base. The coordinator integrates their commits into the parent feature/fix branch when it is the existing working branch for the requested task, using project policy or a non-destructive method. A child PR such as `refactor/*` → `feat/*` has its own authorization, title and merge method. The final feature PR targets `main` by default.

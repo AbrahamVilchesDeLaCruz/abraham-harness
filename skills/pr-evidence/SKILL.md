@@ -4,7 +4,7 @@ description: "Trigger: When preparing, opening, updating or handing off a pull r
 license: Apache-2.0
 metadata:
   author: AbrahamVilchesDeLaCruz
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Pull request evidence
@@ -16,7 +16,8 @@ Use whenever preparing, opening, updating or handing off a PR. Prepare the evide
 ## Hard Rules
 
 - Follow the project's PR template, publication scope and data policy.
-- Keep applicable evidence visible to the reviewer in the PR or through an accessible link. Record any missing evidence and verify the hosted result before handoff.
+- Put applicable screenshots, videos and diagrams in the actual PR body. Link to a running preview separately when available. A source view, local review report or path gives context and does not satisfy visual evidence.
+- Verify against the expected evidence after publication. If the current uploader lacks a capability, work through the authorized alternatives in [the media procedure](references/media.md) before treating delivery as blocked.
 
 ## Choose the evidence
 
@@ -33,10 +34,10 @@ Read the full diff from the PR base to the candidate. Select every row that appl
 
 ## Deliver the PR
 
-1. Record the base and candidate revisions, evidence to collect, the tool or environment, and how reviewers will access it. Reuse matching captures from the verified review. Read [the capture and upload procedure](references/media.md) for visual or architecture evidence.
+1. Record the base and candidate revisions, the exact assets expected for each scenario, the capture environment, and the planned upload method. Verify tool support before collecting evidence. Reuse review captures that match the revisions and states. Read [the capture and upload procedure](references/media.md) for visual or architecture evidence.
 2. Build the body from the verified diff and checks. Use the project's template or [the default outline](references/body.md). Put the evidence near the top. Track acceptance criteria, reviewed revision, current head, actual local and CI checks, risks and findings.
-3. When publication is authorized, attach or embed the evidence where reviewers can access it. Open the published PR and verify that images display, recordings play, and diagrams render. Local paths and an assurance that someone checked the screen do not satisfy the evidence requirement.
-4. If an applicable item cannot be captured, shared or verified, record the reason and any available fallback. Keep an authorized PR in draft while applicable evidence is missing unless the user or project explicitly accepts the fallback. Pending CI alone does not require a draft.
+3. When publication is authorized, upload to the PR and place each asset next to its caption. Inspect the hosted result in the reviewer's access context. On GitHub with CLI access, run the rendered-body check in the media procedure using the counts planned for the PR. Verify that images load, recordings play, diagrams display, and any preview runs the candidate.
+4. If an applicable item is still missing after trying the supported routes, record the specific blocker and any available fallback. Keep an authorized PR in draft unless the user or project accepts the fallback. Pending CI alone does not require a draft.
 5. On an authorized update, reconcile the body and assets against the full current diff, and refresh verification for the current candidate. Retry only missing attachments after checking the existing PR, head and base. Report the PR URL and observed CI status.
 
 See [Codely's PR workflow](https://github.com/CodelyTV/agent-harness/blob/main/.agents/skills/create-pull-request/SKILL.md) for the upstream practice that inspired this skill.

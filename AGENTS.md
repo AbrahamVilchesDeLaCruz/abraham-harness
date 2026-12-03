@@ -12,6 +12,7 @@ This repository is the source of truth for the skills and conventions that my pr
 - Concept skills (`api-*`, `client-*`) name no framework, and framework details go to `skills/stack-*/references/{concept-skill}.md`. Stack skills pin no version.
 - Project templates live in `skills/project-bootstrap/assets/`, and shared conventions in `skills/engineering-conventions/`. Never make a project copy shared conventions.
 - Start feature, fix and maintenance branches from up-to-date `main` and target `main` in the final PR. Required CI runs on the PR before merge.
+- Use `pr-evidence` when preparing or publishing this repository's PRs.
 
 ## Change a Makefile module
 

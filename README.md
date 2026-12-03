@@ -131,7 +131,7 @@ The shared `make test-e2e` target delegates to the project's root `test:e2e` scr
 
 The [review matrix](skills/factory-workflow/references/review-matrix.md) selects reviewer roles by impact, including executable configuration. Review the accumulated feature diff on a frozen SHA. The bundled gate validates required roles, exact SHAs and local check evidence. A changed candidate requires fresh review. Retry interrupted reviews on the same SHA without spending a correction round.
 
-The [shared Git workflow](skills/engineering-conventions/references/git-workflow.md) starts each new task branch from up-to-date `main` and delivers one final PR directly to `main`. Worktree commits are integrated into the task branch before the PR. The default merge method is squash. When authorized, push the first verified commit, finish the technical phases and open the PR with [task-specific evidence](skills/factory-workflow/references/pull-request.md). Required CI runs on the PR and must pass before an authorized merge. Follow [publication authorization](skills/factory-workflow/references/publication-authorization.md) and reconcile the plan against Git and the PR host before resuming remote work.
+The [shared Git workflow](skills/engineering-conventions/references/git-workflow.md) starts each new task branch from up-to-date `main` and delivers one final PR directly to `main`. Worktree commits are integrated into the task branch before the PR. The default merge method is squash. When authorized, push the first verified commit, finish the technical phases and open the PR. [PR evidence](skills/pr-evidence/SKILL.md) specifies how to capture and publish screenshots, recordings, Mermaid diagrams and behavior checks. Required CI runs on the PR and must pass before an authorized merge. Follow [publication authorization](skills/factory-workflow/references/publication-authorization.md) and reconcile the plan against Git and the PR host before resuming remote work.
 
 ## Conventions and docs
 
@@ -175,7 +175,7 @@ Edit shared skills here, never in the generated skills directory of a project. E
 | Group | Skills |
 | --- | --- |
 | Project | `project-bootstrap`, `factory-workflow`, `plan-create`, `plan-phase-implement`, `doc-create`, `engineering-conventions`, `makefile` |
-| Workflow | `archify`, `tdd-workflow`, `git-workflow`, `harness-update`, `skill-creator`, `skill-sync` |
+| Workflow | `archify`, `tdd-workflow`, `git-workflow`, `pr-evidence`, `harness-update`, `skill-creator`, `skill-sync` |
 | API | `api-application`, `api-auth`, `api-bc-review`, `api-criteria`, `api-database-design`, `api-di`, `api-domain`, `api-domain-events`, `api-error-handler`, `api-events`, `api-events-infra`, `api-infrastructure`, `api-migrations`, `api-observability`, `api-repository`, `api-response`, `api-rest`, `api-shared`, `api-testing`, `api-validation` |
 | Client | `client-accessibility`, `client-api`, `client-branding`, `client-container-presentational`, `client-hooks`, `client-pods`, `client-query`, `client-testing`, `client-ui-design`, `client-ux` |
 | Stack | `stack-nestjs`, `stack-typeorm`, `stack-rabbitmq`, `stack-observability`, `stack-react`, `stack-tanstack-query`, `stack-vitest` |

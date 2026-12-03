@@ -49,6 +49,6 @@ Report the lane, task branches/commits, frozen integration candidate, checks, re
 - `references/ftd.md`, `references/sdd.md` — lanes and phases.
 - `references/discovery.md`, `references/domain-model.md`, `references/prototype.md` — proportionate pre-spec exploration, optional interview, domain model and visual direction.
 - `references/task-contract.md`, `references/integration.md` — task isolation, integration and seam checks.
-- `references/publication-authorization.md`, `references/pull-request.md` — delivery authorization and PR evidence.
+- `references/publication-authorization.md`, `references/pull-request.md` — delivery authorization and routing to `pr-evidence` during planning and publication.
 - `references/gate.md`, `references/review-matrix.md` — review and approval.
 - `references/adapters/` — runtime capabilities, separate from common rules.

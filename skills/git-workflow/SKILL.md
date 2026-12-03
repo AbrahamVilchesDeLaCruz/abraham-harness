@@ -34,7 +34,7 @@ Use this skill when naming branches, integrating task/worktree branches, prepari
 1. Read target-project rules and `references/authorization.md`.
 2. Inspect status, current branch, candidate SHA, remote and destination before each authorized mutation.
 3. Keep worktree commits, local parent integration, push, PR creation and PR merge as distinct operations.
-4. Verify the resulting refs/PR and report observed checks. Stop when authorization ends or a stated condition fails.
+4. Load `pr-evidence` before preparing, opening or editing a PR. Verify the resulting refs/PR and report observed checks. Stop when authorization ends or a stated condition fails.
 
 ## Output Contract
 

@@ -31,6 +31,7 @@ When performing these actions, ALWAYS invoke the corresponding skill FIRST:
 | Action                                                | Skill           |
 | ----------------------------------------------------- | --------------- |
 | Creating a branch, opening a PR, or merging code      | `git-workflow`  |
+| Preparing, opening or updating a PR                   | `pr-evidence`   |
 | Before implementing new observable behavior | `tdd-workflow` |
 | Starting a new project or aligning an existing one   | `project-bootstrap` |
 | Updating an existing abraham-harness installation | `harness-update` |
@@ -69,6 +70,7 @@ By default, start feature, fix and maintenance branches from `main` and open the
 | `skill-creator`      | global | Creates new skills following the repo spec                       |
 | `skill-sync`         | global | Syncs skills to the AGENTS.md tables                             |
 | `git-workflow`       | global | Branching, naming, merge strategy and PRs for this repo          |
+| `pr-evidence`        | global | Capture, attach and verify screenshots, videos, diagrams and behavior evidence for PRs |
 | `api-domain`         | api    | AggregateRoot, Value Objects and DomainErrors |
 | `api-repository`     | api    | Repository contract, Criteria semantics and persistence boundary |
 | `api-application`    | api    | Use Cases, Domain Services, injection conventions                |

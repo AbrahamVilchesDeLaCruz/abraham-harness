@@ -20,7 +20,7 @@ A new project needs both steps. The `npx` command installs the tools, and `/proj
 1. Install the skills and agents for Claude Code, Codex and OpenCode, from the project's root:
 
    ```bash
-   npx github:AbrahamVilchesDeLaCruz/abraham-harness#v0.27.0
+   npx github:AbrahamVilchesDeLaCruz/abraham-harness#v0.31.0
    ```
 
    This creates `.agents/skills/`, `.claude/skills/`, the role agents and `skills-lock.json`. It does not create `AGENTS.md` or `docs/`.
@@ -44,8 +44,8 @@ It also refreshes `make/local.mk`, `dev.mk`, `prod.mk` and `code.mk`, so every p
 Run these commands in each project:
 
 ```bash
-npx github:AbrahamVilchesDeLaCruz/abraham-harness#v0.27.0 check    # exits with code 1 when an update is available
-npx github:AbrahamVilchesDeLaCruz/abraham-harness#v0.27.0 update   # reconciles to the wrapper release
+npx github:AbrahamVilchesDeLaCruz/abraham-harness#v0.31.0 check    # exits with code 1 when an update is available
+npx github:AbrahamVilchesDeLaCruz/abraham-harness#v0.31.0 update   # reconciles to the wrapper release
 ```
 
 Run `update` once to receive the new `harness-update` skill. For later upgrades, ask your agent to use `harness-update` from the project root; it checks the installation, runs the updater, reconciles reported legacy files without replacing project-owned content, and verifies the result. Commit the resulting `skills-lock.json` and generated files after review.
@@ -93,6 +93,8 @@ For FTD and SDD, the coordinator follows [discovery](skills/factory-workflow/ref
 
 When product choices are open, the coordinator asks about them together. A request with settled product decisions proceeds directly. When applicable, the coordinator separately offers a [domain diagram](skills/factory-workflow/references/domain-model.md) and a [frontend prototype](skills/factory-workflow/references/prototype.md) after the interview. Both require a user choice before production. The coordinator resolves ordinary technical decisions and only returns to the user if business outcomes, scope or authority need to change.
 
+For frontend work, the [design skill handoffs](skills/client-ui-design/references/design-sources.md) use Hallmark for new visual directions, Impeccable for critique and refinement, and Emil Kowalski's skills for specific motion tasks when available. The project keeps its brand, tokens, pods and accessibility checks throughout. Install these external skills separately to use the handoffs.
+
 ### From task to candidate
 
 ```text
@@ -129,7 +131,7 @@ The shared `make test-e2e` target delegates to the project's root `test:e2e` scr
 
 The [review matrix](skills/factory-workflow/references/review-matrix.md) selects reviewer roles by impact, including executable configuration. Review the accumulated feature diff on a frozen SHA. The bundled gate validates required roles, exact SHAs and local check evidence. A changed candidate requires fresh review. Retry interrupted reviews on the same SHA without spending a correction round.
 
-[Publication authorization](skills/factory-workflow/references/publication-authorization.md) covers the feature branch, first push and final PR. Create or reuse the feature branch when implementation starts. When authorized, push its first verified commit, finish the technical phases and open one PR to the configured base with [task-specific evidence](skills/factory-workflow/references/pull-request.md). CI can be pending at human review. Required CI must pass before an authorized merge. Reconcile Markdown progress against Git and the PR host before resuming or retrying a remote write.
+The [shared Git workflow](skills/engineering-conventions/references/git-workflow.md) starts each new task branch from up-to-date `main` and delivers one final PR directly to `main`. Worktree commits are integrated into the task branch before the PR. The default merge method is squash. When authorized, push the first verified commit, finish the technical phases and open the PR with [task-specific evidence](skills/factory-workflow/references/pull-request.md). Required CI runs on the PR and must pass before an authorized merge. Follow [publication authorization](skills/factory-workflow/references/publication-authorization.md) and reconcile the plan against Git and the PR host before resuming remote work.
 
 ## Conventions and docs
 

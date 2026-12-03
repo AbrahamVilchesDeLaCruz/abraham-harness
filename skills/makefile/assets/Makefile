@@ -18,26 +18,6 @@ COMPOSE_LOCAL = $(SECRETS_LOCAL) $(COMPOSE) -p $(PROJECT)-local -f infra/docker-
 COMPOSE_DEV   = $(SECRETS_DEV) $(COMPOSE) -p $(PROJECT)-dev -f infra/docker-compose.dev.yml
 COMPOSE_PROD  = $(SECRETS_PROD) $(COMPOSE) -p $(PROJECT)-prod -f infra/docker-compose.prod.yml
 
-# Starts Docker when it is not running, and stops the target when it cannot.
-define ensure-docker
-	@if ! docker info > /dev/null 2>&1; then \
-		echo "Docker is not running. Trying to start it..."; \
-		if [ "$$(uname)" = "Darwin" ]; then \
-			open -a Docker; \
-		elif [ "$$(uname)" = "Linux" ]; then \
-			sudo systemctl start docker; \
-		fi; \
-		for i in $$(seq 1 30); do \
-			docker info > /dev/null 2>&1 && break; \
-			sleep 2; \
-		done; \
-		if ! docker info > /dev/null 2>&1; then \
-			echo "Docker could not start. Start it manually and try again."; \
-			exit 1; \
-		fi; \
-	fi
-endef
-
 include make/local.mk
 include make/dev.mk
 include make/prod.mk

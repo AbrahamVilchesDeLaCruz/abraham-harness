@@ -10,4 +10,15 @@ Use motion only when it explains a change, confirms an action or preserves conti
 - Honor `prefers-reduced-motion`: replace movement with an instant change or a plain fade. State must stay understandable without motion.
 - Never block input or content behind an animation.
 
-When Emil Kowalski's skills are available, use them to review motion decisions and find justified opportunities, and follow `design-sources.md`.
+When Emil Kowalski's skills are available, use the capability that matches the task. Follow `design-sources.md` for scope and precedence.
+
+| Motion task | Optional Emil skill |
+|---|---|
+| Refine press feedback or component interaction | `emil-design-eng` |
+| Implement a new web transition or microinteraction | `animate` |
+| Implement a drag, swipe or draggable sheet | `gestures` |
+| Review changed motion or diagnose dropped frames | `review-animations` for critique, `animation-performance` for performance |
+| Assess where motion would help or should be removed | `find-animation-opportunities` for exploration, `remove-animations` for simplification |
+| Audit motion across a feature or app and prioritize fixes | `improve-animations` |
+
+Verify the changed interaction in the running UI when possible. Check rapid repetition, interruption or reversal where applicable, plus the reduced-motion equivalent. Fold the findings into the same visual review as the rest of the change.

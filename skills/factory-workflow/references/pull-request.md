@@ -1,12 +1,20 @@
 # Pull request evidence
 
-Use the project's PR template and add the sections needed to review the actual change. Build the body from the verified feature plan and ledger.
+Use the project's PR template. Build the body from the full diff against the PR base, the verified feature plan and the check ledger. If there is no template, use a short problem statement followed by evidence, key changes and verification. Put the main evidence near the top so a reviewer can see the outcome from the PR description. Add rollout and recovery steps when applicable.
 
-- Explain the outcome, prior behavior, approved scope and consequential decisions.
-- Give a review order with meaningful file links. Map acceptance criteria to tests or artifacts. Record the reviewed base, final head, actual CI ref or SHA when known, exact check status, and unresolved risks and findings.
-- For UI changes, capture comparable before/after states with the same inputs, viewport and crop. Include mobile and desktop when affected. Add a short recording when interactions matter.
-- For an API or event contract, show representative results for the same inputs and meaningful error or compatibility cases. For an architecture change, show the affected interfaces and call order when a diagram improves review.
-- For migrations, security or operational changes, show the affected data or permission boundaries, rollout and recovery evidence. Include only relevant sections.
-- Use disposable data. Redact secrets and personal data from reports, screenshots and logs. Follow the target's authorized attachment and publication rules. Link observed evidence and name gaps explicitly.
+## Evidence to include
 
-At handoff, make CI status visible. An open PR can be ready for human review while CI is pending. Record passing required checks before any authorized merge.
+- Compare the PR base with the candidate using the same inputs and equivalent conditions. Identify both revisions, the scenario and what the reviewer should look for. For a fix, show the failure on the base and the corrected result on the candidate. For a new capability with no comparable prior state, show the candidate and explain what was previously unavailable.
+- For visual changes, use comparable screenshots at desktop and mobile widths when affected. Keep viewport, data and crop consistent. For interactions, use a short recording of the same steps on both sides when comparable. Use rendered previews for email changes.
+- For API, event, CLI or other nonvisual behavior, show the relevant request and response, event payload, or command and output using the same input. Include meaningful error or compatibility cases when the change affects them.
+- For architecture, control flow or call order changes, embed focused Mermaid diagrams in the PR body when supported by the host. Use a flowchart for branches and dependencies or a sequence diagram for call and event order. Show Before and After as separate blocks with consistent names when comparable. Pair diagrams with observed behavior when available.
+- For migrations, security or operational changes, show the affected data or permission boundaries and evidence for the rollout and recovery steps. For changes with no observable behavior or architecture difference, use the relevant checks as evidence.
+- Use disposable data and redact secrets and personal data. Keep captures outside the committed diff. Use the project's approved attachment method and verify that the evidence is visible to reviewers and diagrams render. Name any evidence gaps.
+
+## Verification and updates
+
+- Give a review order with meaningful file links where it helps. Map acceptance criteria to tests or artifacts. Record the reviewed base, current head, checks actually run and their results, the actual CI ref or SHA when known, and unresolved risks and findings.
+- On an authorized update to an open PR, compare its body with the full current diff. Refresh evidence for changed behavior or architecture and reconcile verification and CI with the current candidate. Keep relevant evidence that still applies. The body describes the whole PR at its current head.
+- At handoff, make CI status visible. An open PR can be ready for human review while CI is pending. Record passing required checks before any authorized merge.
+
+Adapted from [Codely's `create-pull-request` skill](https://github.com/CodelyTV/agent-harness/blob/main/.agents/skills/create-pull-request/SKILL.md).

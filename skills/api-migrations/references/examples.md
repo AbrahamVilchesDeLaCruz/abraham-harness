@@ -30,6 +30,8 @@ export class Migration202605230526271779506787479 {
 
 ## Seeds
 
+In this example, the adapter exposes `db.target` as the resolved host, port and database used by `initialize()`. Reject unknown or overridden connection settings before opening the connection. Adapt the allowlist and non-privileged role to the project.
+
 ```typescript
 // src/shared/infrastructure/persistence/seeds/local-demo.seed.ts
 
@@ -40,7 +42,7 @@ export async function seedLocalDemo(db): Promise<void> {
   // The email column has a matching unique constraint.
   await db.query(
     `INSERT INTO users (id, email, nickname, role, created_at, updated_at)
-     VALUES ($1, $2, 'demo', 'admin', NOW(), NOW())
+     VALUES ($1, $2, 'demo', 'reader', NOW(), NOW())
      ON CONFLICT (email) DO NOTHING`,
     [DEMO_USER_ID, DEMO_EMAIL],
   );
@@ -51,13 +53,26 @@ export async function seedLocalDemo(db): Promise<void> {
 
 ```typescript
 // src/shared/infrastructure/persistence/seeds/run-local-seeds.ts
+import { db } from '../persistence.config.js';
 import { seedLocalDemo } from './local-demo.seed.js';
 
 async function run(): Promise<void> {
+  const target = db.target;
+  const localEnvironment = ['development', 'test'].includes(process.env.NODE_ENV ?? '');
+  const localHost = ['127.0.0.1', '::1'].includes(target.host ?? '');
+  const localPort = target.port === 5432 || target.port === 5433;
+  const disposableDatabase = ['myapp_local', 'myapp_test'].includes(target.database ?? '');
+  if (!localEnvironment || !localHost || !localPort || !disposableDatabase) {
+    throw new Error('Local demo seeds require a disposable local or test database.');
+  }
+
   await db.initialize();
-  await db.runMigrations(); // ensures the schema exists before seeding
-  await seedLocalDemo(db);
-  await db.destroy();
+  try {
+    await db.runMigrations();
+    await seedLocalDemo(db);
+  } finally {
+    await db.destroy();
+  }
 }
 
 run().catch((error: unknown) => {

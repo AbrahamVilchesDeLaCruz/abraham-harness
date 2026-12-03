@@ -90,18 +90,28 @@ function fakeChromeChild() {
   return child;
 }
 
-test('visual-check disables the Chrome sandbox only for root or an explicit environment opt-in', () => {
+test('visual-check keeps sandboxing, refuses root and passes only browser environment variables', async () => {
   const profileRoot = path.join(tmp, 'chrome-profile');
-  const ordinary = chromeVisualBrowserArgs(profileRoot, { env: {}, getuid: () => 1001 });
-  const optedIn = chromeVisualBrowserArgs(profileRoot, {
-    env: { ARCHIFY_CHROME_NO_SANDBOX: '1' },
+  assert.equal(chromeVisualBrowserArgs(profileRoot).includes('--no-sandbox'), false);
+  assert.throws(() => new ChromeVisualBrowser('/fake/chrome', { getuid: () => 0 }), /non-root user/);
+  const child = fakeChromeChild();
+  let launch;
+  const browser = new ChromeVisualBrowser('/fake/chrome', {
+    env: { PATH: '/bin', DATABASE_URL: 'placeholder', ARCHIFY_CHROME_NO_SANDBOX: '1' },
     getuid: () => 1001,
+    spawnImpl: (_chrome, args, options) => {
+      launch = { args, env: options.env };
+      return child;
+    },
   });
-  const root = chromeVisualBrowserArgs(profileRoot, { env: {}, getuid: () => 0 });
-
-  assert.equal(ordinary.includes('--no-sandbox'), false);
-  assert.equal(optedIn.includes('--no-sandbox'), true);
-  assert.equal(root.includes('--no-sandbox'), true);
+  const sessionFailure = browser.sessionPromise.catch(() => {});
+  try {
+    assert.equal(launch.args.includes('--no-sandbox'), false);
+    assert.deepEqual(launch.env, { PATH: '/bin', HOME: browser.profileRoot });
+  } finally {
+    await browser.close();
+    await sessionFailure;
+  }
 });
 
 test('visual-check converts a Chrome DevTools pipe reset and captured stderr into a structured failure', async () => {

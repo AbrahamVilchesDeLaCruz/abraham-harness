@@ -19,7 +19,8 @@ Use this skill when a project needs a Makefile, when you add a command to one, o
 - A command only this project needs goes in `make/project.mk`. Never edit `make/local.mk`, `dev.mk`, `prod.mk` or `code.mk`: `update` refreshes them, and it keeps and reports a module that was edited by hand, so that module stops receiving updates.
 - `update` never touches the root `Makefile` or `make/project.mk`.
 - Every Make target that directly invokes Docker goes through `ensure-docker` and its environment's compose variable. `make test-e2e` delegates to the root package script, which owns test-environment startup.
-- A target that destroys data needs `CONFIRM=yes`.
+- When Docker is unavailable, the shared guard reports the problem and exits. Starting a host service is a separate operator action.
+- A target that destroys data needs `CONFIRM=yes` and identifies the affected environment. Before invoking it, verify the target and user authorization for deletion.
 - Secrets come from `SECRETS_LOCAL`, `SECRETS_DEV` and `SECRETS_PROD`. Never write a secret or a provider's command in a shared module.
 
 ## Decision Gates

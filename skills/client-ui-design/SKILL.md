@@ -4,12 +4,12 @@ description: "Trigger: Whenever creating, restyling or reviewing a client screen
 license: Apache-2.0
 metadata:
   author: AbrahamVilchesDeLaCruz
-  version: "2.1"
+  version: "2.3"
 ---
 
 ## Activation Contract
 
-Use this skill for visual direction and implementation. Use `client-ux` for tasks, journeys and interaction behavior, and `client-accessibility` for a conformance review. Load both when a change spans those concerns.
+Use this skill for visual design. Load `client-ux` for journeys and interactions, and `client-accessibility` for conformance checks.
 
 If `brand.css` or a design system is missing, run `client-branding` first.
 
@@ -34,28 +34,28 @@ If `brand.css` or a design system is missing, run `client-branding` first.
 | Existing brand or design system | Keep its palette and type; improve layout, spacing and hierarchy within it |
 | Brand is absent or incomplete | Run `client-branding` before implementation |
 | Flow, information architecture or state behavior is unclear | Run `client-ux` before visual polish |
-| Impeccable or another critique capability is available | Use it for the critique step of the loop; it never replaces looking at the captures |
-| Other external design skill or Figma/browser tool is available | Use it as optional evidence; follow `references/design-sources.md` |
+| New landing page, standalone site or complete landing redesign | Use Hallmark for visual direction when discoverable and allowed for the task; follow `references/design-sources.md` |
+| New or restyled UI is ready to review | Use Impeccable for critique when available; follow `references/critique-loop.md` |
 | The change adds or alters animation or transitions | Apply `references/motion.md` |
 | Small component in an established screen | Inherit its composition and tokens |
 
 ## Execution Steps
 
 1. Read brand files, relevant screens/components, visual references and any accepted prototype direction.
-2. Identify the screen's job, emphasis, content order, density and responsive changes. Load `client-ux` if flow or states need design.
+2. Identify the screen's job, emphasis, content order, density and responsive changes. Load `client-ux` if flow or states need design. Record the chosen design lead before design work and use `references/design-sources.md` to assign the motion and review steps.
 3. Apply the visual craft checklist in `references/visual-craft.md`; implement from the smallest layout up using the existing tokens.
 4. Verify all relevant states and keyboard focus. Load `client-accessibility` for a full accessibility check.
 5. Run `references/critique-loop.md` at narrow, medium and wide widths for at most three rounds. If no visual tool exists, report `visual inspection not run`. Use the stack skill for implementation details.
 
 ## Output Contract
 
-Report the visual decisions, screens/components and states changed, token or component reuse, critique rounds run, viewports and tools actually inspected, open findings, and any unverified checks.
+Report visual decisions, touched screens and states, token and component reuse, actual external skill contributions or reasons skipped, review rounds and viewports, and open or unverified checks.
 
 ## References
 
 - `references/visual-craft.md` — hierarchy, spacing, density, composition and finish checklist.
 - `references/critique-loop.md` — mandatory capture, critique and fix loop.
 - `references/motion.md` — when and how to animate.
-- `references/design-sources.md` — optional Taste, Impeccable, Emil, Figma and browser-tool handoffs.
+- `references/design-sources.md` — optional Hallmark, Impeccable, Emil Kowalski, Taste, Figma and browser handoffs.
 - `client-ux` — user jobs, flows, navigation and screen states.
 - `client-accessibility` — keyboard, assistive technology and WCAG review.

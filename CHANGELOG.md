@@ -2,6 +2,28 @@
 
 This project follows [Semantic Versioning](https://semver.org/): a major version changes a convention that existing projects must adapt to (before 1.0, a minor version may do so), a minor version adds skills or guidance, and a patch version fixes them.
 
+## 0.31.0
+
+- Guard demo seed connections before initialization and use a non-privileged demo account. Report unavailable Docker without attempting to start a host service and name the Compose project before resetting local volumes.
+- Keep Archify regression fixtures outside the installed skill, require sandboxed Chrome as a non-root user for visual checks, and limit browser environment and network access.
+- Assign Hallmark visual direction, Emil Kowalski interaction work and Impeccable rendered critique explicitly. Review and scope external skill revisions and preserve the project's brand, pods, and accessibility requirements.
+
+## 0.30.0
+
+- Route optional frontend design work through Hallmark for new visual directions, Impeccable for critique and refinement, and Emil Kowalski's skills for focused motion. Keep the project's approved brand, tokens, pods and accessibility checks as the implementation contract.
+
+## 0.29.0
+
+- Start task branches from `main` and squash-merge their final PRs directly into `main` by default. Run the harness CI suite on PRs to `main` and keep worktree integration within each task.
+
+## 0.28.0
+
+- Put the main evidence near the top of pull requests, compare the base and candidate under equivalent conditions, and refresh the description and verification as the candidate changes.
+
+## 0.27.1
+
+- Embed review diagrams directly in pull requests as Mermaid Markdown when they help explain an architecture or flow change.
+
 ## 0.27.0
 
 - Keep product decisions human-led and run the technical phases autonomously, including scoped isolated work, recovery and final review of the accumulated feature.

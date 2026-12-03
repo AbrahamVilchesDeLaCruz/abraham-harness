@@ -1,6 +1,6 @@
 # Feature delivery
 
-At the start of authorized implementation, create or reuse its feature branch. Resolve the base and remote from the project's configuration. Keep the original feature base SHA for the final review. Preserve unrelated user changes.
+At the start of authorized implementation, create the feature branch from up-to-date `main` or reuse the branch already assigned to the task. The default final PR base is `main`. Resolve the remote and any explicit base override from the project's policy. Keep the original feature base SHA for the final review. Preserve unrelated user changes.
 
 ## Authority
 

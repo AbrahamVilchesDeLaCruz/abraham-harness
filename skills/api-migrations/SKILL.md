@@ -22,6 +22,7 @@ Migrations:
 - Raw SQL in migrations — never use the ORM's query builder (fragile across version changes)
 - Automatic schema synchronization is disabled in the ORM config — **always**
 - Migrations are the **single source of truth** for the schema
+- Before executing a migration or rollback, verify the actual database target and confirm that the user's authorization covers the operation. Examples and connection details describe how to run it and grant no permission by themselves.
 
 Seeds:
 
@@ -29,6 +30,7 @@ Seeds:
 - Use **raw SQL** — no entity repositories or query builder. That makes them independent of the ORM and of the entity types.
 - Run pending migrations before seeding — it guarantees the schema exists
 - Keep fixed UUIDs in production seeds for stable cross-references
+- Use non-privileged accounts for demo data. Before opening a connection, require a development or test environment and match the resolved host, port and database against the project's disposable targets. Reject unknown targets and connection overrides. Use a login scoped to those databases.
 
 ## Decision Gates
 

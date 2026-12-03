@@ -38,6 +38,8 @@ export class Migration202605230526271779506787479 implements MigrationInterface 
 
 ## Seeds
 
+This example uses a CLI data source with explicit PostgreSQL options. Set the example host, port and database allowlist to the project’s disposable local and test targets. Use a database login limited to those targets.
+
 ```typescript
 // src/shared/infrastructure/persistence/seeds/local-demo.seed.ts
 import { type DataSource } from 'typeorm';
@@ -49,7 +51,7 @@ export async function seedLocalDemo(dataSource: DataSource): Promise<void> {
   // The email column has a matching unique constraint.
   await dataSource.query(
     `INSERT INTO users (id, email, nickname, role, created_at, updated_at)
-     VALUES ($1, $2, 'demo', 'admin', NOW(), NOW())
+     VALUES ($1, $2, 'demo', 'reader', NOW(), NOW())
      ON CONFLICT (email) DO NOTHING`,
     [DEMO_USER_ID, DEMO_EMAIL],
   );
@@ -64,10 +66,28 @@ import { AppDataSource } from '../typeorm/typeorm.config.cli.js';
 import { seedLocalDemo } from './local-demo.seed.js';
 
 async function run(): Promise<void> {
+  const target = AppDataSource.options;
+  if (
+    target.type !== 'postgres' || target.url || target.replication ||
+    target.extra || target.driver || process.env.PGSERVICE || process.env.PGHOSTADDR
+  ) {
+    throw new Error('Local demo seeds require explicit PostgreSQL connection options.');
+  }
+  const localEnvironment = ['development', 'test'].includes(process.env.NODE_ENV ?? '');
+  const localHost = ['127.0.0.1', '::1'].includes(target.host ?? '');
+  const localPort = target.port === 5432 || target.port === 5433;
+  const disposableDatabase = ['myapp_local', 'myapp_test'].includes(target.database ?? '');
+  if (!localEnvironment || !localHost || !localPort || !disposableDatabase) {
+    throw new Error('Local demo seeds require a disposable local or test database.');
+  }
+
   await AppDataSource.initialize();
-  await AppDataSource.runMigrations(); // ensures the schema exists before seeding
-  await seedLocalDemo(AppDataSource);
-  await AppDataSource.destroy();
+  try {
+    await AppDataSource.runMigrations();
+    await seedLocalDemo(AppDataSource);
+  } finally {
+    await AppDataSource.destroy();
+  }
 }
 
 run().catch((error: unknown) => {

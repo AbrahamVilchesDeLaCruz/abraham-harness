@@ -138,12 +138,15 @@ test('every code target works with npm, which needs the run command', () => {
   });
 });
 
-test('a docker command fails clearly when Docker cannot start', () => {
-  withProject(({ make }) => {
+test('an updated Docker guard stops without running the old root Makefile launcher', () => {
+  withProject(({ project, make }) => {
+    const rootMakefile = join(project, 'Makefile');
+    const current = readFileSync(rootMakefile, 'utf8');
+    writeFileSync(rootMakefile, `define ensure-docker\n\t@sudo systemctl start docker\nendef\n${current}`);
     const r = make('local-status');
     assert.notEqual(r.status, 0);
-    assert.match(r.stdout + r.stderr, /Docker/);
-    assert.equal(r.calls.filter((c) => c.startsWith('docker')).length, 0);
+    assert.match(r.stderr, /Docker is unavailable/);
+    assert.deepEqual(r.calls, []);
   }, { dockerUp: false });
 });
 

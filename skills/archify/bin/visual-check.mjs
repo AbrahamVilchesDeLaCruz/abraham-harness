@@ -22,7 +22,6 @@ const CAPTURE_VIEWPORTS = Object.freeze([
 ]);
 const THEMES = Object.freeze(['light', 'dark']);
 const EXIT = Object.freeze({ pass: 0, fail: 1, skipped: 2 });
-export const CHROME_NO_SANDBOX_ENV = 'ARCHIFY_CHROME_NO_SANDBOX';
 
 function sha256(buffer) {
   return createHash('sha256').update(buffer).digest('hex');
@@ -246,11 +245,8 @@ class PipeCdp {
   }
 }
 
-export function chromeVisualBrowserArgs(profileRoot, {
-  env = process.env,
-  getuid = typeof process.getuid === 'function' ? () => process.getuid() : null,
-} = {}) {
-  const args = [
+export function chromeVisualBrowserArgs(profileRoot) {
+  return [
     '--headless=new',
     '--remote-debugging-pipe',
     '--disable-gpu',
@@ -269,10 +265,6 @@ export function chromeVisualBrowserArgs(profileRoot, {
     `--user-data-dir=${profileRoot}`,
     'about:blank',
   ];
-  const rootUser = typeof getuid === 'function' && getuid() === 0;
-  const sandboxOptOut = env?.[CHROME_NO_SANDBOX_ENV] === '1';
-  if (rootUser || sandboxOptOut) args.unshift('--no-sandbox');
-  return args;
 }
 
 async function evaluate(cdp, sessionId, expression, awaitPromise = false) {
@@ -295,10 +287,19 @@ export class ChromeVisualBrowser {
     getuid = typeof process.getuid === 'function' ? () => process.getuid() : null,
     spawnImpl = spawn,
   } = {}) {
+    if (getuid?.() === 0) {
+      throw new Error('Run Archify visual-check as a non-root user with the Chrome sandbox enabled.');
+    }
     this.profileRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-visual-check-profile-'));
     this.stderr = '';
-    const args = chromeVisualBrowserArgs(this.profileRoot, { env, getuid });
-    this.child = spawnImpl(chromePath, args, { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
+    const args = chromeVisualBrowserArgs(this.profileRoot);
+    const browserEnv = Object.fromEntries(Object.entries(env).filter(([name]) =>
+      ['PATH', 'SYSTEMROOT', 'WINDIR', 'TEMP', 'TMP', 'TMPDIR', 'LANG'].includes(name.toUpperCase())));
+    browserEnv.HOME = this.profileRoot;
+    this.child = spawnImpl(chromePath, args, {
+      env: browserEnv,
+      stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'],
+    });
     this.child.stderr.setEncoding('utf8');
     this.child.stderr.on('data', (chunk) => {
       this.stderr = `${this.stderr}${chunk}`.slice(-8000);
@@ -334,6 +335,10 @@ export class ChromeVisualBrowser {
     });
     await this.cdp.send('Page.enable', {}, attached.sessionId);
     await this.cdp.send('Runtime.enable', {}, attached.sessionId);
+    await this.cdp.send('Network.enable', {}, attached.sessionId);
+    await this.cdp.send('Network.setBlockedURLs', {
+      urls: ['http://*', 'https://*', 'ws://*', 'wss://*', 'ftp://*'],
+    }, attached.sessionId);
     return attached.sessionId;
   }
 

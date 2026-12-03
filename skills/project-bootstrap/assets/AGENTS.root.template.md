@@ -44,6 +44,8 @@ When performing these actions, ALWAYS invoke the corresponding skill FIRST:
 
 After a concept skill, load the stack skill that matches this project's stack table, and read its `references/{concept-skill}.md`.
 
+For UI work, follow `client-ui-design` when using optional Hallmark, Impeccable or Emil Kowalski skills. Apply the project's approved brand, tokens, pods and accessibility requirements to the result.
+
 By default, start feature, fix and maintenance branches from `main` and open their final PRs to `main`. Project-specific `AGENTS.md`, `docs/`, CI and branch/PR policy take precedence over generic or user-global skill defaults. Follow the current user's explicit, target-scoped authorization for repository operations; do not import another repository's issue, size or publication rules.
 <!-- abraham-harness:auto-invoke:end -->
 

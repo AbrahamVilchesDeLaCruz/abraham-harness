@@ -1,6 +1,6 @@
 # Visual critique loop
 
-A checklist is satisfied on paper; a screen is judged by looking at it. This loop is mandatory for any new or restyled screen. It works with no external tool; Impeccable or another critique capability, when available, sharpens step 2 but never replaces it.
+Run this loop for every new or restyled screen. Impeccable can help critique the captures. For a Hallmark build, use its rendered lint output in the same round. Include findings from a focused motion review when the change affects motion. Verify each finding on the rendered UI and reuse captures that show the required states and widths.
 
 ## 1. Capture
 

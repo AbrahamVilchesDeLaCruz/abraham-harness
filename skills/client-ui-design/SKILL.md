@@ -4,7 +4,7 @@ description: "Trigger: Whenever creating, restyling or reviewing a client screen
 license: Apache-2.0
 metadata:
   author: AbrahamVilchesDeLaCruz
-  version: "2.1"
+  version: "2.2"
 ---
 
 ## Activation Contract
@@ -34,15 +34,15 @@ If `brand.css` or a design system is missing, run `client-branding` first.
 | Existing brand or design system | Keep its palette and type; improve layout, spacing and hierarchy within it |
 | Brand is absent or incomplete | Run `client-branding` before implementation |
 | Flow, information architecture or state behavior is unclear | Run `client-ux` before visual polish |
-| Impeccable or another critique capability is available | Use it for the critique step of the loop; it never replaces looking at the captures |
-| Other external design skill or Figma/browser tool is available | Use it as optional evidence; follow `references/design-sources.md` |
+| New landing page or standalone site, or the user requests Hallmark | Consider Hallmark for visual direction; follow `references/design-sources.md` |
+| New or restyled UI is ready to review | Use Impeccable for critique when available; follow `references/critique-loop.md` |
 | The change adds or alters animation or transitions | Apply `references/motion.md` |
 | Small component in an established screen | Inherit its composition and tokens |
 
 ## Execution Steps
 
 1. Read brand files, relevant screens/components, visual references and any accepted prototype direction.
-2. Identify the screen's job, emphasis, content order, density and responsive changes. Load `client-ux` if flow or states need design.
+2. Identify the screen's job, emphasis, content order, density and responsive changes. Load `client-ux` if flow or states need design. Follow `references/design-sources.md` when choosing an optional external skill.
 3. Apply the visual craft checklist in `references/visual-craft.md`; implement from the smallest layout up using the existing tokens.
 4. Verify all relevant states and keyboard focus. Load `client-accessibility` for a full accessibility check.
 5. Run `references/critique-loop.md` at narrow, medium and wide widths for at most three rounds. If no visual tool exists, report `visual inspection not run`. Use the stack skill for implementation details.
@@ -56,6 +56,6 @@ Report the visual decisions, screens/components and states changed, token or com
 - `references/visual-craft.md` — hierarchy, spacing, density, composition and finish checklist.
 - `references/critique-loop.md` — mandatory capture, critique and fix loop.
 - `references/motion.md` — when and how to animate.
-- `references/design-sources.md` — optional Taste, Impeccable, Emil, Figma and browser-tool handoffs.
+- `references/design-sources.md` — optional Hallmark, Impeccable, Emil Kowalski, Taste, Figma and browser handoffs.
 - `client-ux` — user jobs, flows, navigation and screen states.
 - `client-accessibility` — keyboard, assistive technology and WCAG review.

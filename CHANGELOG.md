@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/): a major version changes a convention that existing projects must adapt to (before 1.0, a minor version may do so), a minor version adds skills or guidance, and a patch version fixes them.
 
+## 0.33.0
+
+- Verify PR screenshots, video players and Mermaid blocks in the hosted description, recover uploads with a verified CLI or attachment UI, and distinguish deployed previews from HTML source links.
+
 ## 0.32.0
 
 - Add `pr-evidence` to plan, capture and publish before/after screenshots, interaction recordings, Mermaid diagrams and nonvisual checks. Verify that reviewers can access the evidence and keep incomplete PRs in draft unless a fallback is accepted.

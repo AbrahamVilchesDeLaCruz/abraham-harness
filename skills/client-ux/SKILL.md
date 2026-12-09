@@ -37,8 +37,9 @@ Use this skill for the user's job, end-to-end flow and interaction behavior. Use
 1. Read `docs/`, the relevant project decisions, `docs/brand.md` and the current interface.
 2. State the user/job/success/risk briefly and map steps, screens and transitions.
 3. Use `references/flow-state-matrix.md` to enumerate relevant states and recovery paths.
-4. Implement the smallest coherent flow. Coordinate visual work with `client-ui-design` and accessibility with `client-accessibility`.
-5. Walk the main journey and one meaningful failure path with the available browser or test tools; report what could not be exercised.
+4. Match the observed failure to a principle in `references/ux-principles.md`. Use `references/decision-practice.md` for navigation structure, research, onboarding or conversion decisions. State what evidence would change the decision.
+5. Implement the smallest coherent flow. Coordinate visual work with `client-ui-design` and accessibility with `client-accessibility`.
+6. Walk the main journey and one meaningful failure path with the available browser or test tools; report what could not be exercised.
 
 ## Output Contract
 
@@ -46,6 +47,8 @@ Return the user/job, changed flow and screens, primary action per screen, states
 
 ## References
 
+- `references/ux-principles.md` — operational choices, limits, examples and validation by principle.
+- `references/decision-practice.md` — information architecture, usability research and informed conversion.
 - `references/flow-state-matrix.md` — journey map and per-screen state checklist.
 - `client-ui-design` — visual hierarchy, spacing, density and responsive composition.
 - `client-accessibility` — semantic interaction and accessibility verification.

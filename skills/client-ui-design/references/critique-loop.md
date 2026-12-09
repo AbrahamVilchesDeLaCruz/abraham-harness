@@ -28,9 +28,11 @@ Common tells of unfinished work: equal-weight sections, everything in a card, ne
 ## 3. Fix and repeat
 
 - Fix the highest-impact findings first, using existing tokens. Recapture and re-critique.
-- At most three rounds. Stop earlier when a round finds nothing meaningful.
-- Remaining findings go in the report as open items; do not hide them.
+- At most three rounds per review cycle. Stop earlier when a round finds nothing meaningful. The cap bounds iteration. Hitting it leaves unresolved visual defects open and an unverified visual gate pending.
+- Report remaining findings and distinguish visual, functional and accessibility outcomes. An aesthetic improvement cannot waive a keyboard or contrast failure.
 
 ## 4. Report
 
 State the rounds run, the widths captured, the findings fixed, the findings left open, and any lens you could not judge.
+
+For an independent audit, pass the task, acceptance criteria, route, representative data and capture locations to the reviewer using `client-visual-audit`. Distinguish the author's iteration from the reviewer's findings. Reuse evidence when its build, viewport and state still match. Consult [the antipattern field guide](antipatterns.md) when a symptom needs a cause or a justified exception.

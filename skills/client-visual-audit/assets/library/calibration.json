@@ -1,0 +1,130 @@
+{
+  "kind": "Synthetic fixture calibration; hold layout thresholds local to these scenes",
+  "browser": "156.0.8078.4",
+  "widths": [
+    390,
+    768,
+    1024
+  ],
+  "height": 720,
+  "elapsedMs": 6027,
+  "pairs": [
+    {
+      "id": "excessive-whitespace",
+      "width": 1024,
+      "metric": "previousGap",
+      "flawed": 235,
+      "corrected": 24,
+      "limit": 64,
+      "pass": true
+    },
+    {
+      "id": "padding-stacking",
+      "width": 390,
+      "metric": "nestedInset",
+      "flawed": 97,
+      "corrected": 21,
+      "limit": 48,
+      "pass": true
+    },
+    {
+      "id": "unbalanced-columns",
+      "width": 1024,
+      "metric": "columnImbalance",
+      "flawed": 4.45,
+      "corrected": 0.82,
+      "limit": 2.2,
+      "pass": true
+    },
+    {
+      "id": "poor-visual-hierarchy",
+      "width": 768,
+      "metric": "labelToHeading",
+      "flawed": 2.38,
+      "corrected": 0.33,
+      "limit": 0.65,
+      "pass": true
+    },
+    {
+      "id": "fixed-height-abuse",
+      "width": 390,
+      "metric": "hiddenHeight",
+      "flawed": 85,
+      "corrected": 0,
+      "limit": 1,
+      "pass": true
+    },
+    {
+      "id": "grid-stretching",
+      "width": 1024,
+      "metric": "emptyTail",
+      "flawed": 139,
+      "corrected": 18,
+      "limit": 44,
+      "pass": true
+    },
+    {
+      "id": "inconsistent-containers",
+      "width": 768,
+      "metric": "alignmentDelta",
+      "flawed": 76,
+      "corrected": 0,
+      "limit": 2,
+      "pass": true
+    },
+    {
+      "id": "desktop-squeezing",
+      "width": 390,
+      "metric": "fieldDeficit",
+      "flawed": 55,
+      "corrected": 0,
+      "limit": 0,
+      "pass": true
+    },
+    {
+      "id": "hero-bloat",
+      "width": 390,
+      "metric": "unusedHero",
+      "flawed": 483.38,
+      "corrected": 24,
+      "limit": 96,
+      "pass": true
+    },
+    {
+      "id": "cta-competition",
+      "width": 768,
+      "metric": "sameEmphasisPeers",
+      "flawed": 2,
+      "corrected": 0,
+      "limit": 0,
+      "pass": true
+    },
+    {
+      "id": "unrequested-rebranding",
+      "width": 768,
+      "metric": "brandMismatch",
+      "flawed": 1,
+      "corrected": 0,
+      "limit": 0,
+      "pass": true
+    },
+    {
+      "id": "content-overflow",
+      "width": 390,
+      "metric": "overflowWidth",
+      "flawed": 395,
+      "corrected": 0,
+      "limit": 1,
+      "pass": true
+    },
+    {
+      "id": "accessibility-regressions",
+      "width": 390,
+      "metric": "missingFocus",
+      "flawed": 1,
+      "corrected": 0,
+      "limit": 0,
+      "pass": true
+    }
+  ]
+}

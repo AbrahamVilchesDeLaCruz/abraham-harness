@@ -1,0 +1,23 @@
+{
+  "kind": "implementation",
+  "version": "replace-with-skill-version-and-implementation-commit",
+  "model": "record-model-and-configuration",
+  "builder": "record-builder-id",
+  "briefHash": "replace-with-the-shared-brief-digest",
+  "elapsedMs": null,
+  "contextTokens": null,
+  "outputTokens": null,
+  "costUsd": null,
+  "browser": "record-browser-and-host-fonts",
+  "cases": [
+    {
+      "id": "order-detail",
+      "job": "Inspect the order and find its pickup instructions.",
+      "evidence": [
+        { "width": 390, "height": 720, "file": "order-390.png" },
+        { "width": 768, "height": 720, "file": "order-768.png" },
+        { "width": 1024, "height": 720, "file": "order-1024.png" }
+      ]
+    }
+  ]
+}

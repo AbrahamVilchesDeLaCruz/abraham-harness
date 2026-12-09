@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/): a major version changes a convention that existing projects must adapt to (before 1.0, a minor version may do so), a minor version adds skills or guidance, and a patch version fixes them.
 
+## 0.34.0
+
+- Add independent visual auditing, a reproducible frontend evaluation corpus and reference intake. Extend composition, design systems and UX guidance with on-demand references and project document templates.
+
 ## 0.33.0
 
 - Verify PR screenshots, video players and Mermaid blocks in the hosted description, recover uploads with a verified CLI or attachment UI, and distinguish deployed previews from HTML source links.

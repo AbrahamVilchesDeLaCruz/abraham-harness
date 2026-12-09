@@ -4,14 +4,14 @@ description: "Trigger: Whenever creating, restyling or reviewing a client screen
 license: Apache-2.0
 metadata:
   author: AbrahamVilchesDeLaCruz
-  version: "2.3"
+  version: "2.4"
 ---
 
 ## Activation Contract
 
-Use this skill for visual design. Load `client-ux` for journeys and interactions, and `client-accessibility` for conformance checks.
+Use `client-ux` for journeys, `client-accessibility` for conformance and `client-visual-audit` for independent rendered review.
 
-If `brand.css` or a design system is missing, run `client-branding` first.
+If the project lacks an established visual system, run `client-branding` first.
 
 ## Hard Rules
 
@@ -23,7 +23,7 @@ If `brand.css` or a design system is missing, run `client-branding` first.
 - Keep surfaces, borders, radius, shadows, color and motion purposeful and token-based.
 - Cover applicable default, hover, focus, disabled, loading, empty, error and success states without relying on color or motion alone.
 - Design mobile first without sacrificing the wide composition. Prevent overflow, reserve media space, and use 44 by 44 CSS pixel targets when possible.
-- Use semantic elements, visible focus and reduced-motion preferences; load `client-accessibility` for full review.
+- Use semantic elements, visible focus and reduced-motion preferences.
 - Run `references/critique-loop.md` on real captures for every new or restyled screen; a checklist alone is insufficient.
 - Never claim visual verification without inspecting the running interface or screenshots.
 
@@ -41,11 +41,13 @@ If `brand.css` or a design system is missing, run `client-branding` first.
 
 ## Execution Steps
 
-1. Read brand files, relevant screens/components, visual references and any accepted prototype direction.
-2. Identify the screen's job, emphasis, content order, density and responsive changes. Load `client-ux` if flow or states need design. Record the chosen design lead before design work and use `references/design-sources.md` to assign the motion and review steps.
-3. Apply the visual craft checklist in `references/visual-craft.md`; implement from the smallest layout up using the existing tokens.
+Use phases A–G in `references/implementation-workflow.md` from baseline capture through validation.
+
+1. Read brand files, relevant UI, references and the accepted prototype.
+2. Identify the task, emphasis, order, density and reflow. Use `client-ux` for flows and states. Record the design lead and use `references/design-sources.md` for motion and review handoffs.
+3. Use `references/visual-craft.md` and its on-demand guides. Compose from the smallest layout up with existing tokens.
 4. Verify all relevant states and keyboard focus. Load `client-accessibility` for a full accessibility check.
-5. Run `references/critique-loop.md` at narrow, medium and wide widths for at most three rounds. If no visual tool exists, report `visual inspection not run`. Use the stack skill for implementation details.
+5. Run `references/critique-loop.md` across widths. Report `visual inspection not run` if blocked. Open findings keep their status at the round limit.
 
 ## Output Contract
 
@@ -53,9 +55,9 @@ Report visual decisions, touched screens and states, token and component reuse, 
 
 ## References
 
-- `references/visual-craft.md` — hierarchy, spacing, density, composition and finish checklist.
+- `references/visual-craft.md` — craft checklist and index to composition, layout, performance and antipattern guidance.
 - `references/critique-loop.md` — mandatory capture, critique and fix loop.
 - `references/motion.md` — when and how to animate.
-- `references/design-sources.md` — optional Hallmark, Impeccable, Emil Kowalski, Taste, Figma and browser handoffs.
+- `references/design-sources.md` — optional design tools and handoffs.
 - `client-ux` — user jobs, flows, navigation and screen states.
 - `client-accessibility` — keyboard, assistive technology and WCAG review.

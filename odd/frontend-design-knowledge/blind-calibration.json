@@ -1,0 +1,675 @@
+{
+  "reviewer": "Independent UX reviewer, blinded PNG inspection. Scores describe visible states. Interaction, focus order, scrolling, copying, semantic accessibility cannot be established from still images.",
+  "versions": [
+    "flawed",
+    "corrected"
+  ],
+  "runs": [
+    {
+      "kind": "fixture calibration",
+      "builder": null,
+      "model": null,
+      "briefHash": null,
+      "elapsedMs": null,
+      "contextTokens": null,
+      "outputTokens": null,
+      "costUsd": null
+    },
+    {
+      "kind": "fixture calibration",
+      "builder": null,
+      "model": null,
+      "briefHash": null,
+      "elapsedMs": null,
+      "contextTokens": null,
+      "outputTokens": null,
+      "costUsd": null
+    }
+  ],
+  "qualityScale": "0–4; higher is better",
+  "tasks": [
+    {
+      "id": "inconsistent-containers",
+      "scores": [
+        {
+          "mean": 2.6153846153846154,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 2,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 2,
+            "alignment": 1,
+            "proportion": 3,
+            "typography": 3,
+            "responsive": 3,
+            "consistency": 2,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: Language is inset and noticeably narrower than email. 768: The second field starts well to the right of the first label. 1024: That step and mismatched right edges persist despite ample width.",
+          "blockingDefects": []
+        },
+        {
+          "mean": 3.1538461538461537,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 4,
+            "alignment": 4,
+            "proportion": 3,
+            "typography": 3,
+            "responsive": 3,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: Both controls share the label edge and fill the available column. 768: Two equally long fields have a common start and end. 1024: The same paired edges persist while the form remains compact.",
+          "blockingDefects": []
+        }
+      ],
+      "delta": 0.5384615384615383,
+      "regressions": [],
+      "candidateBlockers": []
+    },
+    {
+      "id": "hero-bloat",
+      "scores": [
+        {
+          "mean": 2.230769230769231,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 1,
+            "balance": 1,
+            "space": 1,
+            "density": 3,
+            "rhythm": 1,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 3,
+            "responsive": 2,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 2
+          },
+          "evidence": "390: Choose pickup time is partly cut off at the bottom, far below the short instruction. 768: The same large gap separates instruction and action. 1024: The button's lower half is still outside the frame.",
+          "blockingDefects": []
+        },
+        {
+          "mean": 3.1538461538461537,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 4,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 4,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 3,
+            "responsive": 3,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: The entire scheduling button sits just below the instruction. 768: The label, instruction and button read as a single short sequence. 1024: That sequence remains contiguous despite extra room.",
+          "blockingDefects": []
+        }
+      ],
+      "delta": 0.9230769230769229,
+      "regressions": [],
+      "candidateBlockers": []
+    },
+    {
+      "id": "unrequested-rebranding",
+      "scores": [
+        {
+          "mean": 2.5384615384615383,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 2,
+            "responsive": 2,
+            "consistency": 1,
+            "identity": 1,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: Vivid pink uppercase masthead wraps awkwardly while green serif content remains quiet. 768: The pink strip and heavy uppercase lettering dominate the three muted swatches. 1024: The same contrast in type and palette persists. The pink masthead departs from the established green Myapp header specified in the reviewer brief.",
+          "blockingDefects": []
+        },
+        {
+          "mean": 3.1538461538461537,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 3,
+            "responsive": 3,
+            "consistency": 4,
+            "identity": 4,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: Dark green masthead and cream stock harmonize with serif guide and muted swatches; the masthead fits one line. 768: Three swatches align under the same banner. 1024: Muted material palette and masthead still share a coherent tone. The visible green masthead and serif wordmark match the supplied established Myapp description.",
+          "blockingDefects": []
+        }
+      ],
+      "delta": 0.6153846153846154,
+      "regressions": [],
+      "candidateBlockers": []
+    },
+    {
+      "id": "poor-visual-hierarchy",
+      "scores": [
+        {
+          "mean": 2.5384615384615383,
+          "axes": {
+            "hierarchy": 1,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 2,
+            "responsive": 3,
+            "consistency": 2,
+            "identity": 2,
+            "perceivedQuality": 2
+          },
+          "evidence": "390: MATERIAL GUIDE draws attention ahead of the much smaller Caring for linen. 768: Wash gently reads as more important than the actual guide title. 1024: The category still occupies the headline position while the title looks like a caption.",
+          "blockingDefects": []
+        },
+        {
+          "mean": 3.1538461538461537,
+          "axes": {
+            "hierarchy": 4,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 4,
+            "responsive": 3,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: Small category, strong Caring for linen title and separated Wash gently instruction. 768: The separator and type sizes distinguish the start of the instructions. 1024: A larger guide title remains clearly above the instruction heading.",
+          "blockingDefects": []
+        }
+      ],
+      "delta": 0.6153846153846154,
+      "regressions": [],
+      "candidateBlockers": []
+    },
+    {
+      "id": "padding-stacking",
+      "scores": [
+        {
+          "mean": 2.5384615384615383,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 2,
+            "balance": 3,
+            "space": 1,
+            "density": 2,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 2,
+            "typography": 3,
+            "responsive": 2,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: Large panel padding forces Billing address and its explanation to wrap into a narrow strip and leaves a short input. 768: Oversized inset consumes room around a single field. 1024: The wide frame still spends substantial area on empty padding.",
+          "blockingDefects": []
+        },
+        {
+          "mean": 3.076923076923077,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 3,
+            "balance": 3,
+            "space": 4,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 3,
+            "responsive": 3,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: The City field spans most of the softly grouped address panel. 768: Modest internal margins keep title, description and field together. 1024: The label remains near the left edge of an unusually long field, but the edit area is immediately identifiable.",
+          "blockingDefects": []
+        }
+      ],
+      "delta": 0.5384615384615388,
+      "regressions": [],
+      "candidateBlockers": []
+    },
+    {
+      "id": "desktop-squeezing",
+      "scores": [
+        {
+          "mean": 2.5384615384615383,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 2,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 1,
+            "typography": 2,
+            "responsive": 1,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: The three fields stay on one row; the reference ends visibly at INV-2026- and the account name is clipped. 768: The three values fit in their columns. 1024: Reference and remaining values stay fully visible.",
+          "blockingDefects": []
+        },
+        {
+          "mean": 3.1538461538461537,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 4,
+            "typography": 3,
+            "responsive": 4,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: Each field occupies its own row and the whole reference is visible. 768: All three complete values sit side by side. 1024: Horizontal layout preserves the label-to-value pairing.",
+          "blockingDefects": []
+        }
+      ],
+      "delta": 0.6153846153846154,
+      "regressions": [],
+      "candidateBlockers": []
+    },
+    {
+      "id": "unbalanced-columns",
+      "scores": [
+        {
+          "mean": 2.1538461538461537,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 1,
+            "balance": 1,
+            "space": 3,
+            "density": 2,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 1,
+            "typography": 3,
+            "responsive": 1,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 1
+          },
+          "evidence": "390: The order list is squeezed into a strip, with a broken heading and one- or two-word status lines. 768: Items to pack still wraps onto three lines beside a much wider delivery card. 1024: Statuses still wrap despite empty space in the delivery panel.",
+          "blockingDefects": []
+        },
+        {
+          "mean": 3.230769230769231,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 4,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 4,
+            "typography": 3,
+            "responsive": 4,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: Queue and delivery stack; all order/status pairs fit in one row each. 768: The larger left panel accommodates statuses alongside the delivery paragraph. 1024: Both sections remain readable together in the first screen.",
+          "blockingDefects": []
+        }
+      ],
+      "delta": 1.076923076923077,
+      "regressions": [],
+      "candidateBlockers": []
+    },
+    {
+      "id": "fixed-height-abuse",
+      "scores": [
+        {
+          "mean": 2.230769230769231,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 2,
+            "balance": 3,
+            "space": 1,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 1,
+            "typography": 3,
+            "responsive": 0,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 1
+          },
+          "evidence": "390: The body stops after the entrance information at the panel boundary. 768: The continuation including the pickup deadline is visibly cut off. 1024: The lower text still clips at the same shallow boundary.",
+          "blockingDefects": [
+            "Pickup deadline is cut off at every supplied width; the complete instruction cannot be read in any captured state."
+          ]
+        },
+        {
+          "mean": 3.1538461538461537,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 4,
+            "typography": 3,
+            "responsive": 4,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: Expanded card contains the complete wrapped instruction through 18:00. 768: Fewer lines still include the deadline. 1024: The entire instruction sits inside the card with breathing room.",
+          "blockingDefects": []
+        }
+      ],
+      "delta": 0.9230769230769229,
+      "regressions": [],
+      "candidateBlockers": []
+    },
+    {
+      "id": "accessibility-regressions",
+      "scores": [
+        {
+          "mean": 2.8461538461538463,
+          "axes": {
+            "hierarchy": 2,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 3,
+            "responsive": 3,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 2
+          },
+          "evidence": "390: The selected characters are blue but the field has only a light border. 768: The subtle border provides little independent indication beyond the selection. 1024: Selection is a small patch at the far left of a wide neutral input; a later caret-only state is unknown.",
+          "blockingDefects": []
+        },
+        {
+          "mean": 3.1538461538461537,
+          "axes": {
+            "hierarchy": 4,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 3,
+            "responsive": 3,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 4
+          },
+          "evidence": "390: Receipt email has a contrasting outline around the whole input, as well as a selected value. 768: The outline follows the widened field. 1024: Both ends of the active field are visually evident. Only this focus state was pictured.",
+          "blockingDefects": []
+        }
+      ],
+      "delta": 0.3076923076923075,
+      "regressions": [],
+      "candidateBlockers": []
+    },
+    {
+      "id": "grid-stretching",
+      "scores": [
+        {
+          "mean": 2.8461538461538463,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 3,
+            "balance": 3,
+            "space": 2,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 2,
+            "typography": 3,
+            "responsive": 3,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: Queue and short status stack at content height. 768: The two-order status fills a panel as tall as the multirow list, leaving empty depth. 1024: That surplus depth persists. The labels and both values remain easy to compare.",
+          "blockingDefects": []
+        },
+        {
+          "mean": 3,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 3,
+            "responsive": 3,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: Both panels stack and the short status uses only the space needed. 768: Pickup stops after its one-line count while its heading aligns with the queue. 1024: Both sections remain visible at natural heights.",
+          "blockingDefects": []
+        }
+      ],
+      "delta": 0.15384615384615374,
+      "regressions": [],
+      "candidateBlockers": []
+    },
+    {
+      "id": "content-overflow",
+      "scores": [
+        {
+          "mean": 2.6153846153846154,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 2,
+            "responsive": 1,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 1
+          },
+          "evidence": "390: The unbroken reference runs out of the picture past BATCH. 768: The ending crosses the panel edge and is still cut off by the viewport. 1024: Entire reference fits. A scroll or copy affordance cannot be confirmed.",
+          "blockingDefects": [
+            "Reference suffix is outside the visible frame at 390 and 768. Full visual transcription is unavailable in those states."
+          ]
+        },
+        {
+          "mean": 3.1538461538461537,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 4,
+            "responsive": 4,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: The full reference wraps across three readable lines in its panel. 768: The date suffix wraps onto a second line. 1024: The whole reference fits on one line. Actual clipboard behavior was not tested.",
+          "blockingDefects": []
+        }
+      ],
+      "delta": 0.5384615384615383,
+      "regressions": [],
+      "candidateBlockers": []
+    },
+    {
+      "id": "excessive-whitespace",
+      "scores": [
+        {
+          "mean": 2.4615384615384617,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 2,
+            "balance": 2,
+            "space": 1,
+            "density": 3,
+            "rhythm": 1,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 3,
+            "responsive": 2,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: A large blank interval precedes the first pair of swatches, pushing Moss linen's caption below the frame. 768: All three samples fit but remain far from the invitation to choose. 1024: The same large gap splits the heading from the sample row.",
+          "blockingDefects": []
+        },
+        {
+          "mean": 3.230769230769231,
+          "axes": {
+            "hierarchy": 3,
+            "composition": 4,
+            "balance": 3,
+            "space": 4,
+            "density": 3,
+            "rhythm": 4,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 3,
+            "responsive": 3,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: Two swatches then the third and its label fit directly under the prompt. 768: Three samples and their descriptions align in a row close to the title. 1024: The same immediate relationship is preserved with larger samples.",
+          "blockingDefects": []
+        }
+      ],
+      "delta": 0.7692307692307692,
+      "regressions": [],
+      "candidateBlockers": []
+    },
+    {
+      "id": "cta-competition",
+      "scores": [
+        {
+          "mean": 2.8461538461538463,
+          "axes": {
+            "hierarchy": 2,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 3,
+            "responsive": 3,
+            "consistency": 3,
+            "identity": 3,
+            "perceivedQuality": 2
+          },
+          "evidence": "390: All three actions have equally dark fills, including Save for later on its own row. 768: Text and leftmost placement distinguish Confirm order, but all buttons have equal visual weight. 1024: The primary still receives no distinguishing treatment.",
+          "blockingDefects": []
+        },
+        {
+          "mean": 3.1538461538461537,
+          "axes": {
+            "hierarchy": 4,
+            "composition": 3,
+            "balance": 3,
+            "space": 3,
+            "density": 3,
+            "rhythm": 3,
+            "alignment": 3,
+            "proportion": 3,
+            "typography": 3,
+            "responsive": 3,
+            "consistency": 4,
+            "identity": 3,
+            "perceivedQuality": 3
+          },
+          "evidence": "390: Confirm order is the sole filled button; the other two outlined actions wrap legibly. 768: The primary remains distinguishable in a single row. 1024: The same emphasis holds below the queue.",
+          "blockingDefects": []
+        }
+      ],
+      "delta": 0.3076923076923075,
+      "regressions": [],
+      "candidateBlockers": []
+    }
+  ],
+  "totals": {
+    "wins": 13,
+    "ties": 0,
+    "losses": 0
+  },
+  "meanQuality": [
+    2.5384615384615383,
+    3.1479289940828403
+  ],
+  "metricDelta": {
+    "elapsedMs": null,
+    "contextTokens": null,
+    "outputTokens": null,
+    "costUsd": null
+  }
+}

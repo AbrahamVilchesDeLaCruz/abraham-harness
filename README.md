@@ -93,6 +93,8 @@ For FTD and SDD, the coordinator follows [discovery](skills/factory-workflow/ref
 
 When product choices are open, the coordinator asks about them together. A request with settled product decisions proceeds directly. When applicable, the coordinator separately offers a [domain diagram](skills/factory-workflow/references/domain-model.md) and a [frontend prototype](skills/factory-workflow/references/prototype.md) after the interview. Both require a user choice before production. The coordinator resolves ordinary technical decisions and only returns to the user if business outcomes, scope or authority need to change.
 
+The [frontend knowledge inventory](odd/frontend-design-knowledge/README.md) maps skill ownership, evidence and evaluation. Use [design document templates](skills/project-bootstrap/assets/design-documents/) on demand.
+
 For frontend work, the [design skill handoffs](skills/client-ui-design/references/design-sources.md) use Hallmark for new visual directions, Impeccable for critique and refinement, and Emil Kowalski's skills for specific motion tasks when available. The project keeps its brand, tokens, pods and accessibility checks throughout. Install these external skills separately to use the handoffs.
 
 ### From task to candidate
@@ -177,7 +179,7 @@ Edit shared skills here, never in the generated skills directory of a project. E
 | Project | `project-bootstrap`, `factory-workflow`, `plan-create`, `plan-phase-implement`, `doc-create`, `engineering-conventions`, `makefile` |
 | Workflow | `archify`, `tdd-workflow`, `git-workflow`, `pr-evidence`, `harness-update`, `skill-creator`, `skill-sync` |
 | API | `api-application`, `api-auth`, `api-bc-review`, `api-criteria`, `api-database-design`, `api-di`, `api-domain`, `api-domain-events`, `api-error-handler`, `api-events`, `api-events-infra`, `api-infrastructure`, `api-migrations`, `api-observability`, `api-repository`, `api-response`, `api-rest`, `api-shared`, `api-testing`, `api-validation` |
-| Client | `client-accessibility`, `client-api`, `client-branding`, `client-container-presentational`, `client-hooks`, `client-pods`, `client-query`, `client-testing`, `client-ui-design`, `client-ux` |
+| Client | `client-accessibility`, `client-api`, `client-branding`, `client-container-presentational`, `client-hooks`, `client-pods`, `client-query`, `client-testing`, `client-ui-design`, `client-ux`, `client-visual-audit` |
 | Stack | `stack-nestjs`, `stack-typeorm`, `stack-rabbitmq`, `stack-observability`, `stack-react`, `stack-tanstack-query`, `stack-vitest` |
 
 ## Runtime pilot

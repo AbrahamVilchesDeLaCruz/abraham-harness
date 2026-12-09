@@ -39,3 +39,13 @@ If the existing scale cannot express a repeated need, propose a semantic token w
 - Inspect the full page, not only the first viewport. Look for accidental equal-weight sections, excess chrome, inconsistent spacing, clipping and awkward wraps.
 - Use a real browser or provided screenshots when available. Treat automated visual detectors as a prompt for inspection, not as a substitute for judgment.
 - Report which checks were actually run and what remains unverified.
+
+
+## On-demand field guides
+
+| Design question | Open |
+|---|---|
+| How should content read at page, section and component scales? Which perceptual cue or type choice would help? | [Composition, Gestalt and typography](composition.md) |
+| Which primitive fits? Who owns a gap? What changes at the first failing width? | [Layout primitives and intrinsic responsiveness](layout.md) |
+| Which visible failure explains this capture, and when is its apparent exception legitimate? | [UI antipattern field guide](antipatterns.md) |
+| Is the surface stable and responsive while assets load or the user acts? | [Performance and verification](performance.md) |

@@ -34,3 +34,11 @@ Use the checks that apply to the changed components and the complete user journe
 | Assistive technology, when available | Reader/browser used and names/states/errors sampled |
 
 Passing one automated scan does not prove WCAG conformance. State what was not tested; do not convert unavailable checks into passes.
+
+## Applicable standards and evidence
+
+Use WCAG 2.2 AA as the reference. For SC 1.4.10 test at an effective width of 320 CSS pixels for vertical scrolling content (for example 1280 CSS pixels at 400% browser zoom); document truly two-dimensional exceptions such as a data table. Separately test text resize to 200% under SC 1.4.4. For SC 2.5.8 record the applicable minimum size or the specific spacing, equivalent, inline, user-agent or essential exception. The 44 by 44 enhanced target is a useful comfort goal. For SC 2.4.11 verify the focused control is not entirely hidden by sticky headers or consent panels. Check input errors with real entry, submission and recovery, preserving valid fields.
+
+Screen-reader spot check: navigate by headings, identify the action by name, submit an invalid field, correct it, then open and dismiss any dialog. Record announced name, role and state, associated error and restored focus. The accessibility tree can help explain a defect; only an actual AT session provides evidence about speech output.
+
+Normative source: [WCAG 2.2](https://www.w3.org/TR/WCAG22/). Informative patterns: [WAI ARIA APG](https://www.w3.org/WAI/ARIA/apg/). Consulted 2026-12-09. These are original summaries; source terms apply to the linked documents.

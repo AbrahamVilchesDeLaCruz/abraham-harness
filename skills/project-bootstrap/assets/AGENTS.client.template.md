@@ -20,6 +20,7 @@ When performing these actions, ALWAYS invoke the corresponding skill FIRST:
 | Create or change brand identity, visual tokens, or UI when no brand system exists | `client-branding` |
 | Create or change visual hierarchy, spacing, density, layout, component appearance or motion | `client-ui-design` |
 | Design or change user journeys, navigation, forms, interactions or screen states | `client-ux` |
+| Audit a rendered screen or close a frontend visual change | `client-visual-audit` |
 | Implement or review keyboard, screen-reader, contrast, focus, zoom or WCAG accessibility | `client-accessibility` |
 
 After a concept skill, load the stack skill that matches this project's stack table, and read its `references/{concept-skill}.md`.
@@ -141,6 +142,7 @@ pnpm test:e2e:ci      # E2E with the GitHub reporter (GitHub Actions)
 | `client-branding` | Brand brief in `docs/brand.md` and design tokens in `brand.css` |
 | `client-ui-design` | Visual direction, hierarchy, spacing, density, responsive composition and polish |
 | `client-ux` | User jobs, journeys, navigation, interactions, states and recovery paths |
+| `client-visual-audit` | Independent browser critique, evidence, evaluation and visual acceptance |
 | `client-accessibility` | WCAG-informed semantics, keyboard, focus, contrast and manual/automated checks |
 | `stack-react` | Maps the concept skills to React |
 | `stack-tanstack-query` | Maps the concept skills to TanStack Query |

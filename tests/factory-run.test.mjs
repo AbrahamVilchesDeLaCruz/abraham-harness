@@ -56,6 +56,8 @@ function fixture(t, options = {}) {
     calls.push([bin, ...args]);
     if (bin === 'pnpm') return '';
     if (bin === 'git') {
+      if (args[0] === 'config' && args.includes('--local') && options.husky) return 'core.hookspath';
+      if (args[0] === 'config' && args.includes('core.hooksPath')) return '.husky/_';
       if (args[0] === 'config') return options.policy ?? 'global\tincludeif.gitdir:~/other/.path';
       if (args[0] === 'remote') return options.origin ?? 'git@github.com:' + ref + '.git';
       if (args[0] === 'worktree') {
@@ -73,6 +75,12 @@ function fixture(t, options = {}) {
       if (args[0] === 'write-tree') return 'e'.repeat(40);
       if (args[0] === 'branch') return branch;
       if (args[0] === 'commit') sha = (++rounds === 1 ? 'b' : 'c').repeat(40);
+      if (args[0] === 'status' && options.dirty) return '?? unknown';
+      if (args[0] === 'diff' && args.includes('--check')) return '';
+      if (args[0] === 'diff' && options.renamed)
+        return args.includes('--no-renames') && args.includes('-z') ? 'a\0.github/workflows/ci.yml\0' : 'a';
+      if (args[0] === 'diff' && options.quoted)
+        return args.includes('-z') ? '.github/workflows/á.yml\0' : '"quoted"';
       if (args[0] === 'diff') return options.file ?? 'src/index.ts';
       return '';
     }
@@ -81,6 +89,18 @@ function fixture(t, options = {}) {
       assert.ok(args.includes('--strict-config'));
       assert.ok(args.some((a) => a.includes(':minimal')));
       assert.ok(args.some((a) => a.includes('network.enabled=false')));
+      if (input.startsWith('Independent')) {
+        const { role, base, candidate, diff, checks } = JSON.parse(input.split('\n').at(-1));
+        assert.ok(!args.some((a) => a.includes('"write"')));
+        assert.ok(diff && checks[0].candidate === sha && candidate === sha);
+        return JSON.stringify({
+          role,
+          base,
+          candidate: options.old ? 'e'.repeat(40) : sha,
+          status: 'APPROVED',
+          findings: options.blocker ? [{ severity: 'blocker' }] : [],
+        });
+      }
       if (options.media)
         for (const name of ['before.png', 'after.png', 'flow.mp4']) {
           const bytes = options.invalid
@@ -149,7 +169,7 @@ test('claim to green PR with one repair and no replay after lost report', async 
     f.reports,
     [1, 2].map(() => ({ claimId: task.claimId, state: 'review', prNumber: 56 })),
   );
-  assert.equal(f.calls.filter((c) => c[0] === 'codex').length, 2);
+  assert.equal(f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.includes('\"write\"'))).length, 2);
   assert.ok(f.calls.some((c) => c[1] === 'fetch' && c.includes('refs/heads/main')));
   assert.ok(
     f.calls.some(
@@ -161,7 +181,7 @@ test('claim to green PR with one repair and no replay after lost report', async 
     f.body().includes('Closes #42') && f.body().includes('<!-- factory-run:' + 'c'.repeat(40) + ' -->'),
   );
   await assert.rejects(f.once());
-  assert.equal(f.calls.filter((c) => c[0] === 'codex').length, 2);
+  assert.equal(f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.includes('\"write\"'))).length, 2);
 });
 for (const [name, options, max] of [
   ['hook changed candidate', { changed: true }, 1],
@@ -185,7 +205,10 @@ for (const [name, options, max] of [
     const f = fixture(t, options);
     await f.once();
     assert.equal(f.reports[0]?.state, 'blocked');
-    assert.equal(f.calls.filter((c) => c[0] === 'codex').length, max);
+    assert.equal(
+      f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.includes('\"write\"'))).length,
+      max,
+    );
   });
 }
 test('reject public token file', (t) => {
@@ -274,4 +297,34 @@ test('untrusted tarballs never run a networked install', async (t) => {
   await f.once();
   assert.equal(f.reports[0]?.state, 'blocked');
   assert.ok(!f.calls.some((c) => ['pnpm', 'codex'].includes(c[0])));
+});
+
+for (const options of [
+  { renamed: true },
+  { quoted: true },
+  { blocker: true },
+  { old: true },
+  { dirty: true },
+  { husky: true },
+]) {
+  test('no push with ' + JSON.stringify(options), async (t) => {
+    const f = fixture(t, options);
+    await f.once();
+    assert.equal(f.reports[0]?.state, 'blocked');
+    assert.ok(!f.calls.some((c) => c[1] === 'push'));
+  });
+}
+test('fresh read-only reviews after repairs and scoped plan evidence', async (t) => {
+  const f = fixture(t, {
+    file: '.agents/plans/2026_12_18-product/product-plan.md',
+    result: {
+      summary: 'Improve product list',
+      tests: 'pnpm --filter @myapp/client test passed 4',
+      ui: false,
+    },
+  });
+  await f.once();
+  assert.equal(f.reports[0]?.state, 'review');
+  assert.ok(f.body().includes('pnpm --filter @myapp/client'));
+  assert.equal(f.calls.filter((c) => c[0] === 'codex' && !c.some((a) => a.includes('"write"'))).length, 4);
 });

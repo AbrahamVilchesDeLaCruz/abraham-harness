@@ -6,7 +6,7 @@ Use a dedicated Mac login for trusted repositories. A task may publish code and 
 
 Provide Node 22+, Git with local identity, authenticated GitHub CLI with `gh pr create --attach` and `gh pr edit --attach`, and locally signed-in Codex with named permission profiles, `codex sandbox -P` and `exec --strict-config`. Use trusted absolute PATH entries only. Configure GitHub access for Git over HTTPS or SSH without interactive prompts. Leave credentials out of remote URLs and local Git configuration. Use standard Git clones with a real .git directory. Check for required global hooks or signing policies. If your project requires tools outside the sandbox or incompatible policy, leave automation off.
 
-Install the project's pnpm version and browser binaries beforehand. A trusted base with pnpm-lock.yaml gets a frozen npm registry install before model execution, with lifecycle scripts and pnpmfile hooks disabled. Custom registries, explicit tarballs, .npmrc and unsupported dependency sources require manual review. Other package managers have no automatic preparation. The task shell uses a restricted local filesystem profile, local tools, Playwright cache and the writable worktree with networking disabled. Worktree Git operations run in a separate restricted profile for local hooks. Treat the trusted checkout, its base branch, package manager, local Codex application and CLI tools as trusted code. This is not a VM.
+Install the project's pnpm version and browser binaries beforehand. A trusted base with pnpm-lock.yaml gets a frozen npm registry install before model execution, with lifecycle scripts and pnpmfile hooks disabled. Custom registries, explicit tarballs, .npmrc and unsupported dependency sources require manual review. Other package managers have no automatic preparation. For local core.hooksPath set to .husky/_, the broker builds ignored wrappers using the installed Husky helper. The task cannot edit .husky. Missing helpers and unsupported hook policies block delivery. The task shell uses a restricted local filesystem profile, local tools, Playwright cache and the writable worktree with networking disabled. Worktree Git operations run in a separate restricted profile for local hooks. Treat the trusted checkout, its base branch, package manager, local Codex application and CLI tools as trusted code. This is not a VM.
 
 ## Pair privately
 
@@ -71,6 +71,12 @@ Send the bearer token only to the configured HTTPS root, without redirects. Succ
 - POST `factory-run/tasks/{id}/report` with claimId and either state review with prNumber, or state blocked with reason. Accept identical retries idempotently.
 
 Each claim gets a branch such as `feat/issue-42-<task-uuid>` in `~/.codex/worktrees/issue-42-<task-uuid>/product`, created at the fetched base commit. The broker owns commits, push and non-draft publication. It verifies the hosted body, issue link, media when required, and exact head marker. CI has up to 60 polls at 15-second intervals per round. Missing or inconclusive checks block. Failed completed checks allow two repair attempts. The service must independently recheck the selected head and protections at owner merge time.
+
+## Independent review
+
+Each commit, including each CI repair, receives fresh code and security reviews in separate ephemeral read-only Codex sessions. Rendered changes also require UI and UX review. Each session receives the frozen base and head, their diff, the broker's Git whitespace check and the builder's reported test observations. The broker does not run commands extracted from those observations. Missing, stale or rejected verdicts stop publication. Oversized diffs (75,000 bytes or more) require manual review. A clean checkout and base ancestry are required both before and after review. Evidence files, verdicts and a successful ledger are saved next to the worktree in a private review-<sha> directory. Only the test observations and approved roles, head and media are included in the PR.
+
+The broker allows Markdown plans in .agents/plans/<task>/ and blocks changes to automation, secrets and agent configuration, including deleted or renamed files. Approval never authorizes modifying those controls.
 
 ## Interruption and recovery
 

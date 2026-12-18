@@ -546,8 +546,8 @@ for (const [change, reason] of [
   [{ summary: 'Fix #42' }, /summary/i],
   [{ command: 'node /home/example/test' }, /sensitive/i],
   [{ command: 'node --test --token=example' }, /sensitive/i],
-  [{ passed: 0 }, /count/i],
-  [{ failed: 1 }, /count/i],
+  [{ passed: 0 }, /no passing/i],
+  [{ failed: 1 }, /tests failed/i],
   [{ passed: '4' }, /count/i],
   [{ ui: null }, /UI/i],
 ])

@@ -540,9 +540,11 @@ function testEvidence({ command, passed, failed, summary = '' }) {
     'Sensitive evidence rejected. Review local test output.',
   );
   check(
-    Number.isSafeInteger(passed) && passed > 0 && failed === 0,
+    Number.isSafeInteger(passed) && passed >= 0 && Number.isSafeInteger(failed) && failed >= 0,
     'Invalid test counts. Reproduce the checks locally.',
   );
+  check(!failed, 'Local tests failed. Inspect the worktree and reproduce the affected checks.');
+  check(passed, 'No passing tests recorded. Check local verification prerequisites.');
   return command + ' passed ' + passed + ', failed 0';
 }
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, chmodSync } from 'node:fs';
+import { mkdtempSync, symlinkSync, unlinkSync, writeFileSync, mkdirSync, rmSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { realpathSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -34,6 +34,7 @@ function fixture(t, options = {}) {
     }),
     { mode: 0o600 },
   );
+  const locations = [];
   const calls = [],
     reports = [];
   let sha = 'a'.repeat(40),
@@ -53,6 +54,7 @@ function fixture(t, options = {}) {
   const run = (bin, args, cwd, input = '') => {
     assert.ok(!JSON.stringify([args, input]).includes(token));
     assert.ok(!args.join(' ').includes('malicious'));
+    locations.push(cwd);
     calls.push([bin, ...args]);
     if (bin === 'pnpm') return '';
     if (bin === 'git') {
@@ -74,6 +76,10 @@ function fixture(t, options = {}) {
             : sha;
       if (args[0] === 'write-tree') return 'e'.repeat(40);
       if (args[0] === 'branch') return branch;
+      if (args[0] === 'commit' && options.swap) {
+        unlinkSync(cwd + '/after.png');
+        symlinkSync(config + '/token', cwd + '/after.png');
+      }
       if (args[0] === 'commit') sha = (++rounds === 1 ? 'b' : 'c').repeat(40);
       if (args[0] === 'status' && options.dirty) return '?? unknown';
       if (args[0] === 'diff' && args.includes('--check')) return '';
@@ -153,7 +159,7 @@ function fixture(t, options = {}) {
     throw Error('unexpected command');
   };
   const once = () => tick(settings(config), { run, fetcher, home: dir, sleep: async () => {} });
-  return { once, config, calls, reports, body: () => body };
+  return { once, config, calls, locations, path, reports, body: () => body };
 }
 
 test('idle poll spends no model calls', async (t) => {
@@ -327,4 +333,20 @@ test('fresh read-only reviews after repairs and scoped plan evidence', async (t)
   assert.equal(f.reports[0]?.state, 'review');
   assert.ok(f.body().includes('pnpm --filter @myapp/client'));
   assert.equal(f.calls.filter((c) => c[0] === 'codex' && !c.some((a) => a.includes('"write"'))).length, 4);
+});
+
+test('commit hook cannot swap media for a symlink before archival', async (t) => {
+  const f = fixture(t, { media: true, file: 'src/Product.tsx', swap: true });
+  await f.once();
+  assert.equal(f.reports[0]?.state, 'blocked');
+  assert.ok(!f.calls.some((c) => c[1] === 'push'));
+});
+test('hook stash and task refs use private Git metadata', async (t) => {
+  const f = fixture(t);
+  await f.once();
+  assert.equal(f.reports[0]?.state, 'review');
+  const work = f.locations[f.calls.findIndex((c) => c[1] === 'worktree')];
+  assert.notEqual(work, f.path);
+  assert.ok(f.calls.some((c, i) => c[1] === 'fetch' && f.locations[i] === work));
+  assert.ok(f.calls.some((c, i) => c[1] === 'push' && f.locations[i] === work));
 });

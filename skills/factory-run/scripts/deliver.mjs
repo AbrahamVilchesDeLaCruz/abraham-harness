@@ -22,6 +22,10 @@ function execute(bin, args, cwd, input) {
   if (bin === 'codex' && args[0] === 'sandbox') {
     env.GIT_CONFIG_GLOBAL = '/dev/null';
     env.XDG_CONFIG_HOME = '/var/empty';
+    env.CI = '1';
+    // Frozen preparation already ran. Do not let pnpm exec trigger a second install inside a hook.
+    env.pnpm_config_verify_deps_before_run = 'false';
+    env.NPM_CONFIG_USERCONFIG = '/dev/null';
   }
   if (bin === 'pnpm') {
     env.NPM_CONFIG_USERCONFIG = '/dev/null';
@@ -69,6 +73,7 @@ function profile(tree, home, gitWrites = {}) {
   const nodeRoot = resolve(dirname(process.execPath), '..');
   const paths = {
     ':minimal': 'read',
+    '/System/Library/OpenSSL': 'read',
     '/opt/homebrew': 'read',
     '/usr/local': 'read',
     ...(nodeRoot.startsWith(home + '/.nvm/versions/node/') ? { [nodeRoot]: 'read' } : {}),
@@ -105,6 +110,11 @@ function localGit(tree, home, path, branch, args) {
     [root + '/config']: 'read',
     [metadata]: 'write',
     [root + '/objects']: 'write',
+    [root + '/refs/stash']: 'write',
+    [root + '/refs/stash.lock']: 'write',
+    [root + '/logs/refs/stash']: 'write',
+    [root + '/logs/refs/stash.lock']: 'write',
+    [root + '/packed-refs.lock']: 'write',
     [root + '/refs/heads/' + branch]: 'write',
     [root + '/refs/heads/' + branch + '.lock']: 'write',
     [root + '/logs/refs/heads/' + branch]: 'write',
@@ -292,23 +302,27 @@ function evidence(result, files, tree) {
   if (rendered)
     for (const name of media) {
       const file = resolve(tree, name);
-      check(
-        existsSync(file) &&
-          lstatSync(file).isFile() &&
-          lstatSync(file).nlink === 1 &&
-          lstatSync(file).size > 0 &&
-          lstatSync(file).size <= 100 * 1024 * 1024,
-        'Missing rendered evidence.',
-      );
-      const header = readFileSync(file).subarray(0, 8);
-      check(
-        name.endsWith('.png')
-          ? header.toString('hex') === '89504e470d0a1a0a'
-          : header.toString('ascii', 4) === 'ftyp',
-        'Invalid rendered evidence format.',
-      );
+      validateMedia(file);
     }
   return { summary, tests, media: rendered ? media : [] };
+}
+
+function validateMedia(file) {
+  check(
+    existsSync(file) &&
+      lstatSync(file).isFile() &&
+      lstatSync(file).nlink === 1 &&
+      lstatSync(file).size > 0 &&
+      lstatSync(file).size <= 100 * 1024 * 1024,
+    'Missing rendered evidence.',
+  );
+  const header = readFileSync(file).subarray(0, 8);
+  check(
+    file.endsWith('.png')
+      ? header.toString('hex') === '89504e470d0a1a0a'
+      : header.toString('ascii', 4) === 'ftyp',
+    'Invalid rendered evidence format.',
+  );
 }
 
 const media = ['before.png', 'after.png', 'flow.mp4'];
@@ -316,11 +330,16 @@ const shaPattern = /^[a-f0-9]{40}$/;
 const ciReason = 'CI missing, incomplete or failing. Inspect the PR for this exact head.';
 
 export async function deliver(job, repositories, { run = execute, home = homedir(), sleep = delay } = {}) {
-  const { path, base, prefix } = trusted(job, repositories);
+  const { path: checkout, base, prefix } = trusted(job, repositories);
   const ref = job.repositoryRef;
+  const name = 'issue-' + job.number + '-' + job.id;
+  const tree = resolve(home, '.codex/worktrees', name, ref.split('/')[1]);
+  const branch = prefix + '/' + name;
+  const path = resolve(dirname(tree), '.broker');
   const git = (...args) => run('git', args, path);
+  const source = (...args) => run('git', args, checkout);
   const origins = ['https://github.com/' + ref, 'git@github.com:' + ref, 'ssh://git@github.com/' + ref];
-  function verifyOrigin() {
+  function verifyOrigin(git, path) {
     check(
       git('rev-parse', '--show-toplevel') === path &&
         [[], ['--push']].every((flags) =>
@@ -329,28 +348,41 @@ export async function deliver(job, repositories, { run = execute, home = homedir
       'Trusted checkout or origin mismatch.',
     );
   }
-  verifyOrigin();
+  verifyOrigin(source, checkout);
   check(
     !/^global\s+(?:core\.hookspath|commit\.gpgsign)$/im.test(
-      git('config', '--show-scope', '--name-only', '--list'),
+      source('config', '--show-scope', '--name-only', '--list'),
     ),
     'Global Git policy needs manual compatibility review.',
   );
   check(
-    !/^(?:credential\.|http\..*extraheader|include(?:if)?\.)/im.test(
-      git('config', '--local', '--name-only', '--list'),
+    !/^(?:commit\.gpgsign|credential\.|http\..*extraheader|include(?:if)?\.)/im.test(
+      source('config', '--local', '--name-only', '--list'),
     ),
     'Check local Git credential configuration.',
   );
+  mkdirSync(dirname(tree), { recursive: true, mode: 0o700 });
+  check(realpathSync(dirname(tree)) === dirname(tree) && !existsSync(tree), 'Unsafe worktree location.');
+  mkdirSync(path, { mode: 0o700 });
+  // Keep the task's refs, stash, object database and worktree metadata entirely private.
+  git('init', '--initial-branch=' + base);
+  git('remote', 'add', 'origin', source('remote', 'get-url', '--all', 'origin'));
+  for (const key of ['user.name', 'user.email'])
+    git('config', '--local', key, source('config', '--get', key));
+  if (/^core\.hookspath$/im.test(source('config', '--local', '--name-only', '--list'))) {
+    check(source('config', '--get', 'core.hooksPath') === '.husky/_', 'Unsupported hooks configuration.');
+    git('config', '--local', 'core.hooksPath', '.husky/_');
+  }
+  check(
+    !existsSync(checkout + '/.git/hooks/pre-push') && !existsSync(checkout + '/.husky/pre-push'),
+    'Custom push hooks need manual review.',
+  );
+  verifyOrigin(git, path);
   git('fetch', '--no-tags', 'origin', 'refs/heads/' + base);
   const start = git('rev-parse', '--verify', 'FETCH_HEAD^{commit}');
   check(shaPattern.test(start), 'Unknown base SHA.');
-  const name = 'issue-' + job.number + '-' + job.id;
-  const tree = resolve(home, '.codex/worktrees', name, ref.split('/')[1]);
-  const branch = prefix + '/' + name;
-  mkdirSync(dirname(tree), { recursive: true, mode: 0o700 });
-  check(realpathSync(dirname(tree)) === dirname(tree) && !existsSync(tree), 'Unsafe worktree location.');
   git('worktree', 'add', '-b', branch, tree, start);
+  check(!existsSync(tree + '/.husky/pre-push'), 'Custom push hooks need manual review.');
   prepare(tree, run);
   prepareHooks(tree, git);
   const wt = (...args) =>
@@ -398,12 +430,14 @@ export async function deliver(job, repositories, { run = execute, home = homedir
     proof.media = proof.media.map((name) => {
       const dest = resolve(archive, name);
       renameSync(resolve(tree, name), dest);
+      validateMedia(dest);
       return dest;
     });
     const roles = review({ tree, home, run, wt, base: start, candidate: sha, job, proof, archive });
     parent = sha;
     verifyHead();
-    verifyOrigin();
+    verifyOrigin(source, checkout);
+    verifyOrigin(git, path);
     git('push', 'origin', sha + ':refs/heads/' + branch);
     const pending = '<!-- factory-run:pending -->';
     let body = [
@@ -417,6 +451,7 @@ export async function deliver(job, repositories, { run = execute, home = homedir
     const publish = pr
       ? ['edit', String(pr)]
       : ['create', '--head', branch, '--base', base, '--title', title];
+    proof.media.forEach(validateMedia);
     const output = gh(
       [...publish, '--body-file', '-', ...proof.media.flatMap((file) => ['--attach', file])],
       body,

@@ -388,7 +388,7 @@ function instructions(job, failures) {
     'Complete settled scope now. Follow project conventions. Record proportionate plans under .agents/plans as Markdown only when needed. Do not edit protected automation. If package scripts fail with spawn EPERM, run the installed test entry point directly with Node, the project flags and config, in-band. Use the private TMPDIR for caches. For documentation verify assertions with local file checks.',
     'Never self-approve. Stop for unresolved human gates. For a blocker set blocked to its matching category, strings empty, counts zero. Use transient only before edits for a temporary tool failure.',
     'For rendered UI put real before.png, after.png and flow.mp4 directly in this worktree root. Keep unrelated files unchanged.',
-    'On success set blocked to null, summary to a short English line (5-140 characters), ui to whether it renders UI, command to the actual successful local test invocation using relative paths, and passed and failed to the observed test counts. Never include machine paths, credentials, URLs, markup, hashes or log output. Never fabricate results.',
+    'On success set blocked to null, summary to a short imperative English commit subject (5-60 characters, lowercase initial, no final punctuation), ui to whether it renders UI, command to the actual successful local test invocation using relative paths, and passed and failed to the observed test counts. Never include machine paths, credentials, URLs, markup, hashes or log output. Never fabricate results.',
     JSON.stringify({ number: job.number, title: job.title, body: job.body, failedChecks: failures }),
   ].join('\n');
 }
@@ -444,6 +444,19 @@ function build(run, tree, home, job, failures, wt) {
       'Partial work preserved. Inspect before retrying.',
     );
   }
+}
+
+function conventionalTitle(prefix, summary) {
+  const first = summary
+    .trim()
+    .split(/[.!?](?:\s|$)/, 1)[0]
+    .trim();
+  const limit = 72 - prefix.length - 2;
+  const words = first.slice(0, limit);
+  const clipped = first.length > limit && first[limit] !== ' ' ? words.replace(/\s+\S*$/, '') : words;
+  const subject = clipped.replace(/[.,:;!?\s]+$/, '').toLowerCase();
+  check(subject.length >= 3, 'Invalid commit summary. Provide a short descriptive subject.');
+  return prefix + ': ' + subject;
 }
 
 function evidence(result, files, tree) {
@@ -584,7 +597,7 @@ export async function deliver(job, repositories, { run = execute, home = homedir
     check(files.length, 'Builder returned no changes. Verify the base and task scope.');
     check(files.every(allowedChange), 'Protected automation changed. Inspect the worktree.');
     const proof = evidence(result, files.join('\n'), tree);
-    const title = prefix + ': ' + proof.summary;
+    const title = conventionalTitle(prefix, proof.summary);
     const candidate = wt('write-tree');
     try {
       wt('commit', '-m', title);

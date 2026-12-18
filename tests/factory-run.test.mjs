@@ -563,3 +563,23 @@ test('retain safe broker diagnostic when the agent directory is redirected', asy
   await f.once();
   assert.equal(f.reports[0].reason, 'Unexpected project agent directory.');
 });
+
+test('publish conventional titles even when the builder returns a narrative', async (t) => {
+  for (const summary of [
+    'Added product regression tests and verified invalid orders never write. Production code unchanged.',
+    'TEST ' + 'PRODUCT '.repeat(15) + 'STATUS.',
+    'X'.repeat(140),
+  ]) {
+    const f = fixture(t, {
+      result: { blocked: null, summary, command: 'node --test', passed: 4, failed: 0, ui: false },
+    });
+    await f.once();
+    assert.equal(f.reports[0].state, 'review');
+    const title = f.calls.find((c) => c[1] === 'commit').at(-1);
+    assert.ok(title.length <= 72);
+    assert.match(title, /^feat: [a-z]/);
+    assert.doesNotMatch(title, /\.$|unchanged/);
+    const publish = f.calls.find((c) => c[2] === 'create');
+    assert.equal(publish[publish.indexOf('--title') + 1], title);
+  }
+});

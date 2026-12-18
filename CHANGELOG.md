@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/): a major version changes a convention that existing projects must adapt to (before 1.0, a minor version may do so), a minor version adds skills or guidance, and a patch version fixes them.
 
+## 0.35.1
+
+- Fix Factory Run on linked Codex installations, isolate builder test caches, distinguish safe pause reasons and retry temporary failures once on clean worktrees.
+
 ## 0.35.0
 
 - Add opt-in local issue processing with a private device listener, isolated task worktrees, verified PR evidence and bounded CI repairs. The owner retains merge control.

@@ -84,6 +84,8 @@ function fixture(t, options = {}) {
             : sha;
       if (args[0] === 'write-tree') return 'e'.repeat(40);
       if (args[0] === 'branch') return branch;
+      if (args[0] === 'commit' && options.redirected)
+        throw Object.assign(Error('sensitive'), { safeReason: 'Unexpected project agent directory.' });
       if (args[0] === 'commit' && options.commitError) throw Error('sensitive');
       if (args[0] === 'commit' && options.swap) {
         unlinkSync(cwd + '/after.png');
@@ -554,4 +556,10 @@ test('failed commit reports a safe hook diagnostic and never publishes', async (
   assert.match(f.reports[0].reason, /hook/i);
   assert.doesNotMatch(f.reports[0].reason, /sensitive/);
   assert.ok(!f.calls.some((c) => c[1] === 'push'));
+});
+
+test('retain safe broker diagnostic when the agent directory is redirected', async (t) => {
+  const f = fixture(t, { redirected: true });
+  await f.once();
+  assert.equal(f.reports[0].reason, 'Unexpected project agent directory.');
 });

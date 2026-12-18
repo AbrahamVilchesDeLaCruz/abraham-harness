@@ -588,8 +588,12 @@ export async function deliver(job, repositories, { run = execute, home = homedir
     const candidate = wt('write-tree');
     try {
       wt('commit', '-m', title);
-    } catch {
-      check(false, 'Local commit failed. Inspect the staged changes and project hooks before retrying.');
+    } catch (error) {
+      check(
+        false,
+        error.safeReason ??
+          'Local commit failed. Inspect the staged changes and project hooks before retrying.',
+      );
     }
     const sha = wt('rev-parse', 'HEAD');
     check(

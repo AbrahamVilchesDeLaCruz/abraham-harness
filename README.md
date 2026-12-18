@@ -79,6 +79,8 @@ The installer adds the specialist agents to `.claude/agents/`, `.codex/agents/` 
 
 ## Workflow
 
+Use [factory-run](skills/factory-run/SKILL.md) to opt in to local processing of authorized issues. Follow the [Mac operator guide](skills/factory-run/references/operator.md) to pair, start or stop the listener and recover interrupted work.
+
 The [factory workflow](skills/factory-workflow/SKILL.md) routes every request into one lane. The current primary session is the coordinator; it is not an installed role agent.
 
 | Lane | Use | What happens |
@@ -176,7 +178,7 @@ Edit shared skills here, never in the generated skills directory of a project. E
 
 | Group | Skills |
 | --- | --- |
-| Project | `project-bootstrap`, `factory-workflow`, `plan-create`, `plan-phase-implement`, `doc-create`, `engineering-conventions`, `makefile` |
+| Project | `project-bootstrap`, `factory-workflow`, `factory-run`, `plan-create`, `plan-phase-implement`, `doc-create`, `engineering-conventions`, `makefile` |
 | Workflow | `archify`, `tdd-workflow`, `git-workflow`, `pr-evidence`, `harness-update`, `skill-creator`, `skill-sync` |
 | API | `api-application`, `api-auth`, `api-bc-review`, `api-criteria`, `api-database-design`, `api-di`, `api-domain`, `api-domain-events`, `api-error-handler`, `api-events`, `api-events-infra`, `api-infrastructure`, `api-migrations`, `api-observability`, `api-repository`, `api-response`, `api-rest`, `api-shared`, `api-testing`, `api-validation` |
 | Client | `client-accessibility`, `client-api`, `client-branding`, `client-container-presentational`, `client-hooks`, `client-pods`, `client-query`, `client-testing`, `client-ui-design`, `client-ux`, `client-visual-audit` |

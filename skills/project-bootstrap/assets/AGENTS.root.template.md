@@ -35,6 +35,7 @@ When performing these actions, ALWAYS invoke the corresponding skill FIRST:
 | Before implementing new observable behavior | `tdd-workflow` |
 | Starting a new project or aligning an existing one   | `project-bootstrap` |
 | Updating an existing abraham-harness installation | `harness-update` |
+| Pair, operate or recover an authorized local issue runner | `factory-run` |
 | Every request: pick the lane and coordinate the agents | `factory-workflow` |
 | The user corrects a project convention, or asks to document one | `doc-create` |
 | Creating or changing a Makefile, or a command to start the stack | `makefile` |
@@ -66,6 +67,7 @@ By default, start feature, fix and maintenance branches from `main` and open the
 | `makefile`           | global | The same make commands in every project: help, local, dev, prod |
 | `doc-create`         | global | Records project conventions in the project's `docs/`              |
 | `engineering-conventions` | global | Index of the shared conventions                              |
+| `factory-run` | global | Runs authorized local issues through PR evidence and CI for owner review |
 | `factory-workflow`   | global | Picks the lane (Answer, FTD or SDD) and coordinates the agents   |
 | `plan-create`        | global | Phased plan with explicit contracts and assumptions                         |
 | `plan-phase-implement` | global | Implements one contracted task and records its verified local commit      |

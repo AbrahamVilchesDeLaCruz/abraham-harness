@@ -1,0 +1,77 @@
+# Local issue delivery
+
+## Before opting in
+
+Use a dedicated Mac login for trusted repositories. A task may publish code and evidence to the repository, triggering its normal CI. Review CI permissions, shared dependencies, hooks and secrets first. Keep the runner outside any task checkout. Use a reviewed copy of this entire skill directory. The listener opens no inbound port. Nothing runs while the Mac sleeps.
+
+Provide Node 22+, Git with local identity, authenticated GitHub CLI with `gh pr create --attach` and `gh pr edit --attach`, and locally signed-in Codex with named permission profiles, `codex sandbox -P` and `exec --strict-config`. Use trusted absolute PATH entries only. Configure GitHub access for Git over HTTPS or SSH without interactive prompts. Leave credentials out of remote URLs and local Git configuration. Use standard Git clones with a real .git directory. Check for required global hooks or signing policies. If your project requires tools outside the sandbox or incompatible policy, leave automation off.
+
+Install the project's pnpm version and browser binaries beforehand. A trusted base with pnpm-lock.yaml gets a frozen npm registry install before model execution, with lifecycle scripts and pnpmfile hooks disabled. Custom registries, explicit tarballs, .npmrc and unsupported dependency sources require manual review. Other package managers have no automatic preparation. The task shell uses a restricted local filesystem profile, local tools, Playwright cache and the writable worktree with networking disabled. Worktree Git operations run in a separate restricted profile for local hooks. Treat the trusted checkout, its base branch, package manager, local Codex application and CLI tools as trusted code. This is not a VM.
+
+## Pair privately
+
+In a terminal, create an owner-only directory outside every repository.
+
+```sh
+umask 077
+mkdir -p "$HOME/.config/factory-run"
+chmod 700 "$HOME/.config/factory-run"
+cd "$HOME/.config/factory-run"
+```
+
+Create `config.json` with the exact HTTPS API root, case-sensitive repository name, real absolute checkout path, registered base and permitted branch prefix. Example:
+
+```json
+{
+  "api": "https://myapp.example.org/api",
+  "repositories": {
+    "myapp/product": { "path": "/Users/me/projects/product", "base": "main", "prefix": "feat" }
+  }
+}
+```
+
+Pair the device from the owner console. Store its single-use display value locally, using the following macOS zsh commands. Never place the token itself in shell history.
+
+```zsh
+read -rs 'device?Paste device token: '
+printf '%s\n' "$device" > token
+unset device
+chmod 600 token config.json
+```
+
+Only enable repositories where automatic implementation and publication are authorized. The local map further restricts the server registry. Remove entries when deauthorizing a repository. Rotate or revoke the device in the console on compromise. Stop the listener separately, since revocation does not kill a running local process.
+
+## Run
+
+From the trusted skill directory, choose one command. Both can take a real issue immediately.
+
+```sh
+node scripts/run.mjs once
+node scripts/run.mjs watch
+```
+
+For opt-in per-login startup, replace the absolute paths and PATH in [the template](local.factory-run.plist) with your trusted CLI directories. Validate it and install as your own user. Never add keys to the plist.
+
+```sh
+mkdir -p "$HOME/Library/LaunchAgents"
+agent="$HOME/Library/LaunchAgents/local.factory-run.plist"
+plutil -lint references/local.factory-run.plist
+install -m 600 references/local.factory-run.plist "$agent"
+launchctl bootstrap "gui/$(id -u)" "$agent"
+```
+
+Stop between tasks with `launchctl bootout "gui/$(id -u)/local.factory-run"` and move the plist out of LaunchAgents to prevent startup at next login. Foreground watch stops with Ctrl+C.
+
+## Device protocol
+
+Send the bearer token only to the configured HTTPS root, without redirects. Success returns a JSON data envelope except for an empty successful report.
+
+- GET `factory-run/wait?seconds=25` returns a boolean ready field. A wake is a hint. Watch also reconciles at startup and every ten minutes. Network errors back off to thirty seconds.
+- POST `factory-run/claim` with an empty object returns null or a snapshot with id, claimId (UUIDs), repositoryRef, baseBranch, number, title and body. Server-side eligibility and single-claim arbitration are mandatory. Never automatically reassign interrupted claims.
+- POST `factory-run/tasks/{id}/report` with claimId and either state review with prNumber, or state blocked with reason. Accept identical retries idempotently.
+
+Each claim gets a branch such as `feat/issue-42-<task-uuid>` in `~/.codex/worktrees/issue-42-<task-uuid>/product`, created at the fetched base commit. The broker owns commits, push and non-draft publication. It verifies the hosted body, issue link, media when required, and exact head marker. CI has up to 60 polls at 15-second intervals per round. Missing or inconclusive checks block. Failed completed checks allow two repair attempts. The service must independently recheck the selected head and protections at owner merge time.
+
+## Interruption and recovery
+
+The private directory contains a process lock and a durable journal of claimed IDs and pending reports. Do not delete the journal or requeue a running task automatically. A crash may leave a lock, a journal.new file or a claim that only the server knows about. Stop the listener, verify the recorded PID and child processes are gone, compare the remote issue, PR head, worktree and local journal with the server, and resolve any ambiguous claim manually. Only then archive the stale lock and any incomplete temporary journal outside the runner directory. The next invocation delivers a pending report before claiming anything else. An interrupted saved claim defaults to blocked. A lost success response is retried using the same claim ID, without rerunning the model. Preserve the worktree until the owner has reviewed the outcome.

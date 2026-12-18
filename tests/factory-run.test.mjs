@@ -123,6 +123,7 @@ function fixture(t, options = {}) {
           findings: options.blocker ? [{ severity: 'blocker' }] : [],
         });
       }
+      if (!args.includes('--output-schema')) throw Error('missing schema');
       options.inspectBuilder?.(input, args);
       if (options.sequence) return options.sequence.shift();
       if (options.media)
@@ -137,7 +138,10 @@ function fixture(t, options = {}) {
       return JSON.stringify(
         options.result ?? {
           summary: 'Validate product totals',
-          tests: 'node --test totals.test.mjs passed 2/2 assertions',
+          command: 'node --test totals.test.mjs',
+          passed: 2,
+          failed: 0,
+          blocked: null,
           ui: false,
           reviewed: true,
         },
@@ -343,7 +347,10 @@ test('fresh read-only reviews after repairs and scoped plan evidence', async (t)
     file: '.agents/plans/2026_12_18-product/product-plan.md',
     result: {
       summary: 'Improve product list',
-      tests: 'pnpm --filter @myapp/client test passed 4',
+      command: 'pnpm --filter @myapp/client test',
+      passed: 4,
+      failed: 0,
+      blocked: null,
       ui: false,
     },
   });
@@ -438,6 +445,7 @@ test('builder has local tools and explicit handoff without Git permissions', asy
       assert.ok(!args.some((a) => a.includes('.broker')));
       assert.ok(args.some((a) => a.includes('TMPDIR=') && a.includes('/scratch-')));
       assert.ok(args.some((a) => a.includes('/scratch-') && a.includes('"write"')));
+      assert.ok(args.some((a) => a.includes('"/private/tmp"="none"')));
       inspected = true;
     },
   });
@@ -446,7 +454,14 @@ test('builder has local tools and explicit handoff without Git permissions', asy
   assert.equal(f.reports[0].state, 'review');
 });
 test('retry a transient builder outcome only on a pristine worktree', async (t) => {
-  const proof = JSON.stringify({ summary: 'Fix product totals', tests: 'node --test passed 3', ui: false });
+  const proof = JSON.stringify({
+    summary: 'Fix product totals',
+    command: 'node --test',
+    passed: 3,
+    failed: 0,
+    blocked: null,
+    ui: false,
+  });
   const f = fixture(t, { sequence: ['{"blocked":"transient"}', proof, proof], file: 'src/index.ts' });
   await f.once();
   assert.equal(f.reports[0].state, 'review');
@@ -491,3 +506,31 @@ test('a repair needs new changes beyond the previous published commit', async (t
   assert.equal(f.calls.filter((c) => c[1] === 'commit').length, 1);
   assert.equal(f.calls.filter((c) => c[1] === 'push').length, 1);
 });
+
+for (const [change, reason] of [
+  [{ command: 'node --test\n# private' }, /command/i],
+  [{ command: 'node --test https://example.com' }, /command/i],
+  [{ summary: 'Fix #42' }, /summary/i],
+  [{ command: 'node /home/example/test' }, /sensitive/i],
+  [{ command: 'node --test --token=example' }, /sensitive/i],
+  [{ passed: 0 }, /count/i],
+  [{ failed: 1 }, /count/i],
+  [{ passed: '4' }, /count/i],
+  [{ ui: null }, /UI/i],
+])
+  test('reject unverifiable proof ' + JSON.stringify(change), async (t) => {
+    const f = fixture(t, {
+      result: {
+        summary: 'Check delivery',
+        blocked: null,
+        ui: false,
+        command: 'node --test',
+        passed: 3,
+        failed: 0,
+        ...change,
+      },
+    });
+    await f.once();
+    assert.match(f.reports[0].reason, reason);
+    assert.ok(!f.calls.some((c) => c[1] === 'commit'));
+  });

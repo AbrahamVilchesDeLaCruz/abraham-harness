@@ -4,7 +4,7 @@ description: "Trigger: When pairing an authorized local issue runner, processing
 license: Apache-2.0
 metadata:
   author: AbrahamVilchesDeLaCruz
-  version: "1.1"
+  version: "1.2"
 ---
 
 ## Activation Contract

@@ -110,6 +110,21 @@ function fixture(t, options = {}) {
       return '';
     }
     if (bin === 'codex') {
+      if (input.startsWith('Verify frozen')) {
+        const request = JSON.parse(input.split('\n').at(-1));
+        assert.equal(request.candidate, sha);
+        assert.ok(!input.includes(task.title));
+        assert.ok(args.some((a) => a.includes(JSON.stringify(cwd) + '="read"')));
+        assert.ok(args.some((a) => a.endsWith('verification.schema.json')));
+        assert.ok(args.some((a) => a.includes('network.enabled=false')));
+        return JSON.stringify({
+          candidate: sha,
+          command: 'node --test verification',
+          passed: 4,
+          failed: 0,
+          ...options.verification,
+        });
+      }
       assert.ok(input.includes(task.title));
       assert.ok(args.includes('--strict-config'));
       assert.ok(args.some((a) => a.includes(':minimal')));
@@ -117,6 +132,15 @@ function fixture(t, options = {}) {
       if (input.startsWith('Independent')) {
         const { role, base, candidate, diff, checks } = JSON.parse(input.split('\n').at(-1));
         assert.ok(!args.some((a) => a.includes('"write"')));
+        assert.ok(
+          checks.some(
+            (c) =>
+              c.candidate === sha &&
+              c.command === 'node --test verification' &&
+              c.passed === 4 &&
+              c.status === 'passed',
+          ),
+        );
         assert.ok(diff && checks[0].candidate === sha && candidate === sha);
         return JSON.stringify({
           role,
@@ -200,7 +224,10 @@ test('claim to green PR with one repair and no replay after lost report', async 
     f.reports,
     [1, 2].map(() => ({ claimId: task.claimId, state: 'review', prNumber: 56 })),
   );
-  assert.equal(f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.includes('\"write\"'))).length, 2);
+  assert.equal(
+    f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.endsWith('/builder.schema.json'))).length,
+    2,
+  );
   assert.ok(f.calls.some((c) => c[1] === 'fetch' && c.includes('refs/heads/main')));
   assert.ok(
     f.calls.some(
@@ -212,7 +239,10 @@ test('claim to green PR with one repair and no replay after lost report', async 
     f.body().includes('Closes #42') && f.body().includes('<!-- factory-run:' + 'c'.repeat(40) + ' -->'),
   );
   await assert.rejects(f.once());
-  assert.equal(f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.includes('\"write\"'))).length, 2);
+  assert.equal(
+    f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.endsWith('/builder.schema.json'))).length,
+    2,
+  );
 });
 for (const [name, options, max] of [
   ['hook changed candidate', { changed: true }, 1],
@@ -237,7 +267,7 @@ for (const [name, options, max] of [
     await f.once();
     assert.equal(f.reports[0]?.state, 'blocked');
     assert.equal(
-      f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.includes('\"write\"'))).length,
+      f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.endsWith('/builder.schema.json'))).length,
       max,
     );
   });
@@ -582,4 +612,24 @@ test('publish conventional titles even when the builder returns a narrative', as
     const publish = f.calls.find((c) => c[2] === 'create');
     assert.equal(publish[publish.indexOf('--title') + 1], title);
   }
+});
+
+for (const verification of [
+  { candidate: 'a'.repeat(40) },
+  { passed: 0 },
+  { failed: 1 },
+  { command: 'node --test --token=sensitive' },
+]) {
+  test('reject invalid post-commit verification ' + JSON.stringify(verification), async (t) => {
+    const f = fixture(t, { verification });
+    await f.once();
+    assert.equal(f.reports[0].state, 'blocked');
+    assert.ok(!f.calls.some((c) => c[1] === 'push'));
+  });
+}
+test('rerun verification on each repaired head before review', async (t) => {
+  const f = fixture(t);
+  await f.once();
+  assert.equal(f.calls.filter((c) => c.some((a) => a.endsWith('/verification.schema.json'))).length, 2);
+  assert.match(f.body(), /node --test verification passed 4/);
 });

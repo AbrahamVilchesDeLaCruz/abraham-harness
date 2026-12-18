@@ -88,6 +88,8 @@ Each claim gets a branch such as `feat/issue-42-<task-uuid>` in `~/.codex/worktr
 
 ## Independent review
 
+Before each review a separate ephemeral verifier checks out no new code. It reads the frozen worktree and selects focused offline tests from the project and changed paths. Its only writable location is a new private scratch directory. The broker supplies no issue instructions or builder command to the verifier. It requires the exact commit, concrete command and passing counts, rechecks cleanliness and includes that evidence in the ledger and PR.
+
 Each commit, including each CI repair, receives fresh code and security reviews in separate ephemeral read-only Codex sessions. Rendered changes also require UI and UX review. Each session receives the frozen base and head, their diff, the broker's Git whitespace check and the builder's reported test observations. The broker does not run commands extracted from those observations. Missing, stale or rejected verdicts stop publication. Oversized diffs (75,000 bytes or more) require manual review. A clean checkout and base ancestry are required both before and after review. The broker checks each archived media file again after hooks finish and before publication, rejecting symlinks, extra hard links, unexpected sizes and invalid signatures. Evidence files, verdicts and a successful ledger are saved next to the worktree in a private review-<sha> directory. Only the test observations and approved roles, head and media are included in the PR.
 
 The broker allows Markdown plans in .agents/plans/<task>/ and blocks changes to automation, secrets and agent configuration, including deleted or renamed files. Approval never authorizes modifying those controls.

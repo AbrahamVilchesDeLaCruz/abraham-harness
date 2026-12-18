@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "candidate": {
+      "type": "string"
+    },
+    "command": {
+      "type": "string"
+    },
+    "passed": {
+      "type": "integer"
+    },
+    "failed": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "candidate",
+    "command",
+    "passed",
+    "failed"
+  ],
+  "additionalProperties": false
+}

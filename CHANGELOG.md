@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/): a major version changes a convention that existing projects must adapt to (before 1.0, a minor version may do so), a minor version adds skills or guidance, and a patch version fixes them.
 
+## 0.35.2
+
+- Require structured Factory Run evidence, reject sensitive command patterns and restrict shared temporary locations.
+
 ## 0.35.1
 
 - Fix Factory Run on linked Codex installations, isolate builder test caches, distinguish safe pause reasons and retry temporary failures once on clean worktrees.

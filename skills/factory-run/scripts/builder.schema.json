@@ -1,0 +1,45 @@
+{
+  "type": "object",
+  "properties": {
+    "blocked": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        null,
+        "decision",
+        "dependency",
+        "permission",
+        "tests",
+        "evidence",
+        "transient",
+        "other"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "command": {
+      "type": "string"
+    },
+    "passed": {
+      "type": "integer"
+    },
+    "failed": {
+      "type": "integer"
+    },
+    "ui": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "blocked",
+    "summary",
+    "command",
+    "passed",
+    "failed",
+    "ui"
+  ],
+  "additionalProperties": false
+}

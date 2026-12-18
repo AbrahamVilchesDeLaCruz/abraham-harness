@@ -84,6 +84,9 @@ function fixture(t, options = {}) {
             : sha;
       if (args[0] === 'write-tree') return 'e'.repeat(40);
       if (args[0] === 'branch') return branch;
+      if (args[0] === 'commit' && options.redirected)
+        throw Object.assign(Error('sensitive'), { safeReason: 'Unexpected project agent directory.' });
+      if (args[0] === 'commit' && options.commitError) throw Error('sensitive');
       if (args[0] === 'commit' && options.swap) {
         unlinkSync(cwd + '/after.png');
         symlinkSync(config + '/token', cwd + '/after.png');
@@ -107,6 +110,21 @@ function fixture(t, options = {}) {
       return '';
     }
     if (bin === 'codex') {
+      if (input.startsWith('Verify frozen')) {
+        const request = JSON.parse(input.split('\n').at(-1));
+        assert.equal(request.candidate, sha);
+        assert.ok(!input.includes(task.title));
+        assert.ok(args.some((a) => a.includes(JSON.stringify(cwd) + '="read"')));
+        assert.ok(args.some((a) => a.endsWith('verification.schema.json')));
+        assert.ok(args.some((a) => a.includes('network.enabled=false')));
+        return JSON.stringify({
+          candidate: sha,
+          command: 'node --test verification',
+          passed: 4,
+          failed: 0,
+          ...options.verification,
+        });
+      }
       assert.ok(input.includes(task.title));
       assert.ok(args.includes('--strict-config'));
       assert.ok(args.some((a) => a.includes(':minimal')));
@@ -114,6 +132,15 @@ function fixture(t, options = {}) {
       if (input.startsWith('Independent')) {
         const { role, base, candidate, diff, checks } = JSON.parse(input.split('\n').at(-1));
         assert.ok(!args.some((a) => a.includes('"write"')));
+        assert.ok(
+          checks.some(
+            (c) =>
+              c.candidate === sha &&
+              c.command === 'node --test verification' &&
+              c.passed === 4 &&
+              c.status === 'passed',
+          ),
+        );
         assert.ok(diff && checks[0].candidate === sha && candidate === sha);
         return JSON.stringify({
           role,
@@ -123,6 +150,7 @@ function fixture(t, options = {}) {
           findings: options.blocker ? [{ severity: 'blocker' }] : [],
         });
       }
+      if (!args.includes('--output-schema')) throw Error('missing schema');
       options.inspectBuilder?.(input, args);
       if (options.sequence) return options.sequence.shift();
       if (options.media)
@@ -137,7 +165,10 @@ function fixture(t, options = {}) {
       return JSON.stringify(
         options.result ?? {
           summary: 'Validate product totals',
-          tests: 'node --test totals.test.mjs passed 2/2 assertions',
+          command: 'node --test totals.test.mjs',
+          passed: 2,
+          failed: 0,
+          blocked: null,
           ui: false,
           reviewed: true,
         },
@@ -193,7 +224,10 @@ test('claim to green PR with one repair and no replay after lost report', async 
     f.reports,
     [1, 2].map(() => ({ claimId: task.claimId, state: 'review', prNumber: 56 })),
   );
-  assert.equal(f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.includes('\"write\"'))).length, 2);
+  assert.equal(
+    f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.endsWith('/builder.schema.json'))).length,
+    2,
+  );
   assert.ok(f.calls.some((c) => c[1] === 'fetch' && c.includes('refs/heads/main')));
   assert.ok(
     f.calls.some(
@@ -205,7 +239,10 @@ test('claim to green PR with one repair and no replay after lost report', async 
     f.body().includes('Closes #42') && f.body().includes('<!-- factory-run:' + 'c'.repeat(40) + ' -->'),
   );
   await assert.rejects(f.once());
-  assert.equal(f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.includes('\"write\"'))).length, 2);
+  assert.equal(
+    f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.endsWith('/builder.schema.json'))).length,
+    2,
+  );
 });
 for (const [name, options, max] of [
   ['hook changed candidate', { changed: true }, 1],
@@ -230,7 +267,7 @@ for (const [name, options, max] of [
     await f.once();
     assert.equal(f.reports[0]?.state, 'blocked');
     assert.equal(
-      f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.includes('\"write\"'))).length,
+      f.calls.filter((c) => c[0] === 'codex' && c.some((a) => a.endsWith('/builder.schema.json'))).length,
       max,
     );
   });
@@ -343,7 +380,10 @@ test('fresh read-only reviews after repairs and scoped plan evidence', async (t)
     file: '.agents/plans/2026_12_18-product/product-plan.md',
     result: {
       summary: 'Improve product list',
-      tests: 'pnpm --filter @myapp/client test passed 4',
+      command: 'pnpm --filter @myapp/client test',
+      passed: 4,
+      failed: 0,
+      blocked: null,
       ui: false,
     },
   });
@@ -438,6 +478,7 @@ test('builder has local tools and explicit handoff without Git permissions', asy
       assert.ok(!args.some((a) => a.includes('.broker')));
       assert.ok(args.some((a) => a.includes('TMPDIR=') && a.includes('/scratch-')));
       assert.ok(args.some((a) => a.includes('/scratch-') && a.includes('"write"')));
+      assert.ok(args.some((a) => a.includes('"/private/tmp"="none"')));
       inspected = true;
     },
   });
@@ -446,7 +487,14 @@ test('builder has local tools and explicit handoff without Git permissions', asy
   assert.equal(f.reports[0].state, 'review');
 });
 test('retry a transient builder outcome only on a pristine worktree', async (t) => {
-  const proof = JSON.stringify({ summary: 'Fix product totals', tests: 'node --test passed 3', ui: false });
+  const proof = JSON.stringify({
+    summary: 'Fix product totals',
+    command: 'node --test',
+    passed: 3,
+    failed: 0,
+    blocked: null,
+    ui: false,
+  });
   const f = fixture(t, { sequence: ['{"blocked":"transient"}', proof, proof], file: 'src/index.ts' });
   await f.once();
   assert.equal(f.reports[0].state, 'review');
@@ -490,4 +538,98 @@ test('a repair needs new changes beyond the previous published commit', async (t
   assert.match(f.reports[0].reason, /repair.*no changes/i);
   assert.equal(f.calls.filter((c) => c[1] === 'commit').length, 1);
   assert.equal(f.calls.filter((c) => c[1] === 'push').length, 1);
+});
+
+for (const [change, reason] of [
+  [{ command: 'node --test\n# private' }, /command/i],
+  [{ command: 'node --test https://example.com' }, /command/i],
+  [{ summary: 'Fix #42' }, /summary/i],
+  [{ command: 'node /home/example/test' }, /sensitive/i],
+  [{ command: 'node --test --token=example' }, /sensitive/i],
+  [{ passed: 0 }, /no passing/i],
+  [{ failed: 1 }, /tests failed/i],
+  [{ passed: '4' }, /count/i],
+  [{ ui: null }, /UI/i],
+])
+  test('reject unverifiable proof ' + JSON.stringify(change), async (t) => {
+    const f = fixture(t, {
+      result: {
+        summary: 'Check delivery',
+        blocked: null,
+        ui: false,
+        command: 'node --test',
+        passed: 3,
+        failed: 0,
+        ...change,
+      },
+    });
+    await f.once();
+    assert.match(f.reports[0].reason, reason);
+    assert.ok(!f.calls.some((c) => c[1] === 'commit'));
+  });
+
+test('only commit hooks can read real project agent definitions', async (t) => {
+  const { hookAgents } = await import('../skills/factory-run/scripts/deliver.mjs');
+  const f = fixture(t),
+    folder = f.path + '/.codex/agents';
+  assert.deepEqual(hookAgents(f.path, 'commit'), {});
+  mkdirSync(folder, { recursive: true });
+  assert.deepEqual(hookAgents(f.path, 'commit'), { [folder]: 'read' });
+  assert.deepEqual(hookAgents(f.path, 'diff'), {});
+  const g = fixture(t);
+  symlinkSync(f.path + '/.codex', g.path + '/.codex');
+  assert.throws(() => hookAgents(g.path, 'commit'), /agent directory/);
+});
+test('failed commit reports a safe hook diagnostic and never publishes', async (t) => {
+  const f = fixture(t, { commitError: true });
+  await f.once();
+  assert.match(f.reports[0].reason, /hook/i);
+  assert.doesNotMatch(f.reports[0].reason, /sensitive/);
+  assert.ok(!f.calls.some((c) => c[1] === 'push'));
+});
+
+test('retain safe broker diagnostic when the agent directory is redirected', async (t) => {
+  const f = fixture(t, { redirected: true });
+  await f.once();
+  assert.equal(f.reports[0].reason, 'Unexpected project agent directory.');
+});
+
+test('publish conventional titles even when the builder returns a narrative', async (t) => {
+  for (const summary of [
+    'Added product regression tests and verified invalid orders never write. Production code unchanged.',
+    'TEST ' + 'PRODUCT '.repeat(15) + 'STATUS.',
+    'X'.repeat(140),
+  ]) {
+    const f = fixture(t, {
+      result: { blocked: null, summary, command: 'node --test', passed: 4, failed: 0, ui: false },
+    });
+    await f.once();
+    assert.equal(f.reports[0].state, 'review');
+    const title = f.calls.find((c) => c[1] === 'commit').at(-1);
+    assert.ok(title.length <= 72);
+    assert.match(title, /^feat: [a-z]/);
+    assert.doesNotMatch(title, /\.$|unchanged/);
+    const publish = f.calls.find((c) => c[2] === 'create');
+    assert.equal(publish[publish.indexOf('--title') + 1], title);
+  }
+});
+
+for (const verification of [
+  { candidate: 'a'.repeat(40) },
+  { passed: 0 },
+  { failed: 1 },
+  { command: 'node --test --token=sensitive' },
+]) {
+  test('reject invalid post-commit verification ' + JSON.stringify(verification), async (t) => {
+    const f = fixture(t, { verification });
+    await f.once();
+    assert.equal(f.reports[0].state, 'blocked');
+    assert.ok(!f.calls.some((c) => c[1] === 'push'));
+  });
+}
+test('rerun verification on each repaired head before review', async (t) => {
+  const f = fixture(t);
+  await f.once();
+  assert.equal(f.calls.filter((c) => c.some((a) => a.endsWith('/verification.schema.json'))).length, 2);
+  assert.match(f.body(), /node --test verification passed 4/);
 });

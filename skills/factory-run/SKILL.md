@@ -4,7 +4,7 @@ description: "Trigger: When pairing an authorized local issue runner, processing
 license: Apache-2.0
 metadata:
   author: AbrahamVilchesDeLaCruz
-  version: "1.0"
+  version: "1.1"
 ---
 
 ## Activation Contract
@@ -27,6 +27,7 @@ metadata:
 | Idle, asleep or offline | Wait without invoking a model. Reconcile on wake or reconnect. |
 | Unknown repository, mismatched origin or base | Stop before starting Codex. Report blocked. |
 | Design decision, missing evidence or uncertain delivery | Stop and inspect. Keep the candidate for the owner. |
+| Explicit temporary builder failure | Retry once within the claim if the checkout is clean and there is no media. |
 | Completed failing checks | Permit up to two repair rounds on the same branch. |
 | Verified evidence and successful checks on the exact PR head | Report review. Let the owner decide on merge. |
 

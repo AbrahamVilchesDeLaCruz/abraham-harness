@@ -8,6 +8,14 @@ Provide Node 22+, Git with local identity, authenticated GitHub CLI with `gh pr 
 
 Install the project's pnpm version and browser binaries beforehand. A trusted base with pnpm-lock.yaml gets a frozen npm registry install before model execution, with lifecycle scripts and pnpmfile hooks disabled. Custom registries, explicit tarballs, .npmrc and unsupported dependency sources require manual review. Other package managers have no automatic preparation. For local core.hooksPath set to .husky/_, the broker builds ignored wrappers using the installed Husky helper. The task cannot edit .husky. Missing helpers and unsupported hook policies block delivery. The task shell uses a restricted local filesystem profile, local tools, Playwright cache and the writable worktree with networking disabled. Worktree Git operations run in a separate restricted profile for local hooks. Treat the trusted checkout, its base branch, package manager, local Codex application and CLI tools as trusted code. This is not a VM.
 
+## Isolated execution
+
+Keep the stable CLI link on the listener PATH. Each launch resolves its real executable and allows read access to that file and the matching Codex helper binaries. No versioned release directory is needed in the plist. If the CLI is missing or the PATH contains relative entries, correct the login agent before accepting work.
+
+The broker verifies the branch and runs Git. Builder commands should use local files and installed tools. They get isolated user configuration and a private scratch directory beside the checkout for temporary files and test caches. When a package script cannot spawn a child, run the installed test runner directly with equivalent project flags. Never disable a required check. The scratch directory is excluded from publication. Retain it with the private task folder until recovery or cleanup.
+
+The builder reports a fixed blocker code instead of returning an empty object. Check the decision, tool, permission, test or evidence named in the report. An explicit temporary failure gets one more builder attempt within the same claim only when Git sees no changes and no media is present. Existing work, decisions, malformed responses, unrecognized codes and protected changes stop the run. Raw child output and arbitrary blocker details are excluded from reports.
+
 ## Pair privately
 
 In a terminal, create an owner-only directory outside every repository.

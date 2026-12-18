@@ -90,6 +90,14 @@ function fixture(t, options = {}) {
       }
       if (args[0] === 'commit') sha = (++rounds === 1 ? 'b' : 'c').repeat(40);
       if (args[0] === 'status' && options.dirty) return '?? unknown';
+      if (
+        options.emptyRepair &&
+        rounds &&
+        args[0] === 'diff' &&
+        args.includes('--cached') &&
+        args.includes(sha)
+      )
+        return '';
       if (args[0] === 'diff' && args.includes('--check')) return '';
       if (args[0] === 'diff' && options.renamed)
         return args.includes('--no-renames') && args.includes('-z') ? 'a\0.github/workflows/ci.yml\0' : 'a';
@@ -115,6 +123,8 @@ function fixture(t, options = {}) {
           findings: options.blocker ? [{ severity: 'blocker' }] : [],
         });
       }
+      options.inspectBuilder?.(input, args);
+      if (options.sequence) return options.sequence.shift();
       if (options.media)
         for (const name of ['before.png', 'after.png', 'flow.mp4']) {
           const bytes = options.invalid
@@ -391,3 +401,93 @@ for (const hook of ['post-checkout', 'pre-commit']) {
     if (hook === 'post-checkout') assert.ok(!f.calls.some((c) => c[1] === 'fetch'));
   });
 }
+
+test('linked Codex resolves to trusted tools without granting the parent home', async (t) => {
+  const { codexTools } = await import('../skills/factory-run/scripts/deliver.mjs');
+  const f = fixture(t);
+  const bin = f.config + '/bin';
+  mkdirSync(bin);
+  writeFileSync(bin + '/codex', '', { mode: 0o700 });
+  symlinkSync(bin + '/codex', f.config + '/codex');
+  assert.equal(codexTools(f.config), bin + '/codex');
+  assert.throws(() => codexTools('/missing'), /Codex/);
+  assert.throws(() => codexTools('.'), /PATH/);
+});
+for (const [result, reason] of [
+  ['{"blocked":"decision","detail":"sensitive"}', /decision/i],
+  ['{"blocked":"dependency"}', /dependenc/i],
+  ['{"blocked":"permission"}', /permission/i],
+  ['{"blocked":"sensitive"}', /unknown/i],
+  ['{}', /empty/i],
+  ['bad sensitive', /invalid/i],
+])
+  test('stop safely on ' + result, async (t) => {
+    const f = fixture(t, { sequence: [result], file: '' });
+    await f.once();
+    assert.match(f.reports[0].reason, reason);
+    assert.doesNotMatch(f.reports[0].reason, /sensitive/);
+    assert.equal(f.calls.filter((c) => c[0] === 'codex').length, 1);
+    assert.ok(!f.calls.some((c) => c[1] === 'push'));
+  });
+test('builder has local tools and explicit handoff without Git permissions', async (t) => {
+  let inspected = false;
+  const f = fixture(t, {
+    inspectBuilder(input, args) {
+      assert.match(input, /Git metadata is deliberately inaccessible/);
+      assert.ok(args.some((a) => a.includes('pnpm_config_verify_deps_before_run')));
+      assert.ok(!args.some((a) => a.includes('.broker')));
+      assert.ok(args.some((a) => a.includes('TMPDIR=') && a.includes('/scratch-')));
+      assert.ok(args.some((a) => a.includes('/scratch-') && a.includes('"write"')));
+      inspected = true;
+    },
+  });
+  await f.once();
+  assert.ok(inspected);
+  assert.equal(f.reports[0].state, 'review');
+});
+test('retry a transient builder outcome only on a pristine worktree', async (t) => {
+  const proof = JSON.stringify({ summary: 'Fix product totals', tests: 'node --test passed 3', ui: false });
+  const f = fixture(t, { sequence: ['{"blocked":"transient"}', proof, proof], file: 'src/index.ts' });
+  await f.once();
+  assert.equal(f.reports[0].state, 'review');
+  assert.equal(f.calls.filter((c) => c[1] === 'worktree').length, 1);
+});
+test('do not retry transient errors with existing work', async (t) => {
+  const f = fixture(t, { sequence: ['{"blocked":"transient"}'], dirty: true });
+  await f.once();
+  assert.match(f.reports[0].reason, /partial/i);
+  assert.ok(!f.calls.some((c) => c[1] === 'push'));
+});
+test('protected automation is distinct from an absent change', async (t) => {
+  for (const [file, reason] of [
+    ['', /no changes/i],
+    ['.github/workflows/test.yml', /protected/i],
+  ]) {
+    const f = fixture(t, { file });
+    await f.once();
+    assert.match(f.reports[0].reason, reason);
+  }
+});
+
+test('stop after one temporary retry and never leak child output', async (t) => {
+  const f = fixture(t, { sequence: ['{"blocked":"transient"}', '{"blocked":"transient"}'] });
+  await f.once();
+  assert.equal(f.calls.filter((c) => c[0] === 'codex').length, 2);
+  assert.match(f.reports[0].reason, /repeated transient/i);
+  const g = fixture(t, {
+    inspectBuilder() {
+      throw Error('sensitive');
+    },
+  });
+  await g.once();
+  assert.match(g.reports[0].reason, /Codex execution failed/);
+  assert.doesNotMatch(g.reports[0].reason, /sensitive/);
+});
+
+test('a repair needs new changes beyond the previous published commit', async (t) => {
+  const f = fixture(t, { emptyRepair: true });
+  await f.once();
+  assert.match(f.reports[0].reason, /repair.*no changes/i);
+  assert.equal(f.calls.filter((c) => c[1] === 'commit').length, 1);
+  assert.equal(f.calls.filter((c) => c[1] === 'push').length, 1);
+});

@@ -84,6 +84,7 @@ function fixture(t, options = {}) {
             : sha;
       if (args[0] === 'write-tree') return 'e'.repeat(40);
       if (args[0] === 'branch') return branch;
+      if (args[0] === 'commit' && options.commitError) throw Error('sensitive');
       if (args[0] === 'commit' && options.swap) {
         unlinkSync(cwd + '/after.png');
         symlinkSync(config + '/token', cwd + '/after.png');
@@ -534,3 +535,23 @@ for (const [change, reason] of [
     assert.match(f.reports[0].reason, reason);
     assert.ok(!f.calls.some((c) => c[1] === 'commit'));
   });
+
+test('only commit hooks can read real project agent definitions', async (t) => {
+  const { hookAgents } = await import('../skills/factory-run/scripts/deliver.mjs');
+  const f = fixture(t),
+    folder = f.path + '/.codex/agents';
+  assert.deepEqual(hookAgents(f.path, 'commit'), {});
+  mkdirSync(folder, { recursive: true });
+  assert.deepEqual(hookAgents(f.path, 'commit'), { [folder]: 'read' });
+  assert.deepEqual(hookAgents(f.path, 'diff'), {});
+  const g = fixture(t);
+  symlinkSync(f.path + '/.codex', g.path + '/.codex');
+  assert.throws(() => hookAgents(g.path, 'commit'), /agent directory/);
+});
+test('failed commit reports a safe hook diagnostic and never publishes', async (t) => {
+  const f = fixture(t, { commitError: true });
+  await f.once();
+  assert.match(f.reports[0].reason, /hook/i);
+  assert.doesNotMatch(f.reports[0].reason, /sensitive/);
+  assert.ok(!f.calls.some((c) => c[1] === 'push'));
+});

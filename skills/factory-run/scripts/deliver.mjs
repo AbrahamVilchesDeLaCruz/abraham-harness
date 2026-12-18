@@ -146,6 +146,17 @@ function profile(tree, home, gitWrites = {}, scratch) {
   ];
 }
 
+// Git stash checks tracked files during pre-commit. Never grant the user's CLI directory.
+export function hookAgents(tree, operation) {
+  const folder = tree + '/.codex/agents';
+  if (operation !== 'commit' || !existsSync(folder)) return {};
+  check(
+    realpathSync(folder) === folder && lstatSync(folder).isDirectory(),
+    'Unexpected project agent directory.',
+  );
+  return { [folder]: 'read' };
+}
+
 // Run checkout hooks with no network or access to the runner, GitHub or Codex credentials.
 function localGit(tree, home, path, branch, args) {
   const root = path + '/.git';
@@ -156,6 +167,7 @@ function localGit(tree, home, path, branch, args) {
   );
   check(metadata.startsWith(root + '/worktrees/'), 'Unexpected Git metadata location.');
   const writes = {
+    ...hookAgents(tree, args[0]),
     [root]: 'read',
     [root + '/config']: 'read',
     [metadata]: 'write',
@@ -574,7 +586,11 @@ export async function deliver(job, repositories, { run = execute, home = homedir
     const proof = evidence(result, files.join('\n'), tree);
     const title = prefix + ': ' + proof.summary;
     const candidate = wt('write-tree');
-    wt('commit', '-m', title);
+    try {
+      wt('commit', '-m', title);
+    } catch {
+      check(false, 'Local commit failed. Inspect the staged changes and project hooks before retrying.');
+    }
     const sha = wt('rev-parse', 'HEAD');
     check(
       shaPattern.test(sha) &&

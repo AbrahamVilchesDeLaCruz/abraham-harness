@@ -12,6 +12,8 @@ Install the project's pnpm version and browser binaries beforehand. A trusted ba
 
 Keep the stable CLI link on the listener PATH. Each launch resolves its real executable and allows read access to that file and the matching Codex helper binaries. No versioned release directory is needed in the plist. If the CLI is missing or the PATH contains relative entries, correct the login agent before accepting work.
 
+During commit only, Git hooks may read the project agent definitions inside the task checkout so Git can back up tracked paths. A redirected agent directory blocks the operation. This does not grant builder access to those definitions or expose the user's CLI home.
+
 The broker verifies the branch and runs Git. Builder commands should use local files and installed tools. They get isolated user configuration and a private scratch directory beside the checkout for temporary files and test caches. When a package script cannot spawn a child, run the installed test runner directly with equivalent project flags. Never disable a required check. The scratch directory is excluded from publication. Retain it with the private task folder until recovery or cleanup.
 
 Use an installed CLI supporting exec --output-schema. The trusted schema separates the command, passed and failed counts, summary, UI flag and optional blocker. The broker formats the evidence itself. Never put secrets into commands or evidence. The checks reject common sensitive patterns, but are not a general secret scanner. Shared macOS temporary locations and private configuration paths are explicitly denied. Only deploy a reviewed revision from the trusted source, never a public fork or a task worktree.

@@ -4,6 +4,7 @@ import {
   lstatSync,
   realpathSync,
   readFileSync,
+  readdirSync,
   mkdirSync,
   writeFileSync,
   renameSync,
@@ -160,6 +161,68 @@ function prepare(tree, run) {
   );
 }
 
+const hooks = [
+  'applypatch-msg',
+  'pre-applypatch',
+  'post-applypatch',
+  'pre-commit',
+  'pre-merge-commit',
+  'prepare-commit-msg',
+  'commit-msg',
+  'post-commit',
+  'pre-rebase',
+  'post-checkout',
+  'post-merge',
+  'pre-push',
+  'pre-auto-gc',
+  'post-rewrite',
+];
+const wrapper = '#!/usr/bin/env sh\n. "$(dirname "$0")/h"\n';
+const hookReason = 'Unsupported Git hook policy. Review the mapped checkout before execution.';
+
+function hookScripts(root) {
+  const dir = root + '/.husky';
+  check(realpathSync(dir) === dir, hookReason);
+  return readdirSync(dir)
+    .filter((name) => name !== '_' && name !== '.gitignore')
+    .sort()
+    .map((name) => {
+      const file = dir + '/' + name;
+      check(
+        ['pre-commit', 'prepare-commit-msg', 'commit-msg', 'post-commit'].includes(name) &&
+          lstatSync(file).isFile(),
+        hookReason,
+      );
+      return [name, readFileSync(file, 'base64')];
+    });
+}
+
+function verifyHooks(root, git) {
+  const husky = /^core\.hookspath$/im.test(git('config', '--local', '--name-only', '--list'));
+  const dir = git('rev-parse', '--path-format=absolute', '--git-path', 'hooks');
+  check(dir === root + (husky ? '/.husky/_' : '/.git/hooks'), hookReason);
+  if (husky) check(git('config', '--get', 'core.hooksPath') === '.husky/_', hookReason);
+  if (existsSync(dir)) {
+    check(realpathSync(dir) === dir, hookReason);
+    for (const name of readdirSync(dir)) {
+      const file = dir + '/' + name;
+      const stat = lstatSync(file);
+      check(!stat.isSymbolicLink(), hookReason);
+      if (!husky) {
+        check(name.endsWith('.sample') || !(stat.mode & 0o111), hookReason);
+      } else if (name === 'h') {
+        check(readFileSync(file).equals(readFileSync(root + '/node_modules/husky/husky')), hookReason);
+      } else if (!['.gitignore', 'husky.sh'].includes(name)) {
+        check(
+          hooks.includes(name) && stat.isFile() && readFileSync(file, 'utf8').trimEnd() === wrapper.trimEnd(),
+          hookReason,
+        );
+      }
+    }
+  }
+  return husky ? hookScripts(root) : null;
+}
+
 function prepareHooks(tree, git) {
   const hasHookPath = /^core\.hookspath$/im.test(git('config', '--local', '--name-only', '--list'));
   if (!hasHookPath) return;
@@ -177,24 +240,7 @@ function prepareHooks(tree, git) {
   mkdirSync(wrappers);
   writeFileSync(wrappers + '/.gitignore', '*');
   writeFileSync(wrappers + '/h', readFileSync(helper));
-  const hooks = [
-    'applypatch-msg',
-    'pre-applypatch',
-    'post-applypatch',
-    'pre-commit',
-    'pre-merge-commit',
-    'prepare-commit-msg',
-    'commit-msg',
-    'post-commit',
-    'pre-rebase',
-    'post-checkout',
-    'post-merge',
-    'pre-push',
-    'pre-auto-gc',
-    'post-rewrite',
-  ];
-  for (const name of hooks)
-    writeFileSync(wrappers + '/' + name, '#!/usr/bin/env sh\n. "$(dirname "$0")/h"\n', { mode: 0o755 });
+  for (const name of hooks) writeFileSync(wrappers + '/' + name, wrapper, { mode: 0o755 });
 }
 
 function allowedChange(file) {
@@ -361,6 +407,7 @@ export async function deliver(job, repositories, { run = execute, home = homedir
     ),
     'Check local Git credential configuration.',
   );
+  const policy = verifyHooks(checkout, source);
   mkdirSync(dirname(tree), { recursive: true, mode: 0o700 });
   check(realpathSync(dirname(tree)) === dirname(tree) && !existsSync(tree), 'Unsafe worktree location.');
   mkdirSync(path, { mode: 0o700 });
@@ -369,20 +416,15 @@ export async function deliver(job, repositories, { run = execute, home = homedir
   git('remote', 'add', 'origin', source('remote', 'get-url', '--all', 'origin'));
   for (const key of ['user.name', 'user.email'])
     git('config', '--local', key, source('config', '--get', key));
-  if (/^core\.hookspath$/im.test(source('config', '--local', '--name-only', '--list'))) {
-    check(source('config', '--get', 'core.hooksPath') === '.husky/_', 'Unsupported hooks configuration.');
-    git('config', '--local', 'core.hooksPath', '.husky/_');
-  }
-  check(
-    !existsSync(checkout + '/.git/hooks/pre-push') && !existsSync(checkout + '/.husky/pre-push'),
-    'Custom push hooks need manual review.',
-  );
+  if (policy) git('config', '--local', 'core.hooksPath', '.husky/_');
+  check(!existsSync(checkout + '/.husky/pre-push'), hookReason);
   verifyOrigin(git, path);
   git('fetch', '--no-tags', 'origin', 'refs/heads/' + base);
   const start = git('rev-parse', '--verify', 'FETCH_HEAD^{commit}');
   check(shaPattern.test(start), 'Unknown base SHA.');
   git('worktree', 'add', '-b', branch, tree, start);
   check(!existsSync(tree + '/.husky/pre-push'), 'Custom push hooks need manual review.');
+  if (policy) check(JSON.stringify(hookScripts(tree)) === JSON.stringify(policy), hookReason);
   prepare(tree, run);
   prepareHooks(tree, git);
   const wt = (...args) =>

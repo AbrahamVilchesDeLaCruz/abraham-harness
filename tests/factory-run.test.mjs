@@ -65,9 +65,17 @@ function fixture(t, options = {}) {
       if (args[0] === 'worktree') {
         branch = args[3];
         mkdirSync(args[4], { recursive: true });
+        if (options.supported) {
+          mkdirSync(args[4] + '/.husky');
+          writeFileSync(args[4] + '/.husky/pre-commit', 'pnpm exec lint-staged');
+          mkdirSync(args[4] + '/node_modules/husky', { recursive: true });
+          writeFileSync(args[4] + '/node_modules/husky/husky', 'helper');
+        }
         if (options.lock) writeFileSync(args[4] + '/pnpm-lock.yaml', options.lock);
         return '';
       }
+      if (args.includes('--git-path'))
+        return cwd + (options.effective ?? (options.husky ? '/.husky/_' : '/.git/hooks'));
       if (args[0] === 'rev-parse')
         return args.includes('--show-toplevel')
           ? cwd
@@ -350,3 +358,36 @@ test('hook stash and task refs use private Git metadata', async (t) => {
   assert.ok(f.calls.some((c, i) => c[1] === 'fetch' && f.locations[i] === work));
   assert.ok(f.calls.some((c, i) => c[1] === 'push' && f.locations[i] === work));
 });
+
+for (const hook of [
+  'pre-commit',
+  'prepare-commit-msg',
+  'commit-msg',
+  'post-commit',
+  'reference-transaction',
+]) {
+  test('reject executable default ' + hook + ' before worktree creation', async (t) => {
+    const f = fixture(t);
+    mkdirSync(f.path + '/.git/hooks', { recursive: true });
+    writeFileSync(f.path + '/.git/hooks/' + hook, '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    await f.once();
+    assert.equal(f.reports[0].state, 'blocked');
+    assert.ok(!f.calls.some((c) => c[1] === 'fetch'));
+  });
+}
+test('reject effective alternate hook directory', async (t) => {
+  const f = fixture(t, { effective: '/custom' });
+  await f.once();
+  assert.ok(!f.calls.some((c) => c[1] === 'fetch'));
+  assert.equal(f.reports[0].state, 'blocked');
+});
+for (const hook of ['post-checkout', 'pre-commit']) {
+  test('support only reproduced Husky policies ' + hook, async (t) => {
+    const f = fixture(t, { husky: true, supported: true });
+    mkdirSync(f.path + '/.husky');
+    writeFileSync(f.path + '/.husky/' + hook, 'pnpm exec lint-staged');
+    await f.once();
+    assert.equal(f.reports[0].state, hook === 'pre-commit' ? 'review' : 'blocked');
+    if (hook === 'post-checkout') assert.ok(!f.calls.some((c) => c[1] === 'fetch'));
+  });
+}

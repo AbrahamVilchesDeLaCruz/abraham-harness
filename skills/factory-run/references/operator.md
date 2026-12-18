@@ -14,6 +14,8 @@ Keep the stable CLI link on the listener PATH. Each launch resolves its real exe
 
 The broker verifies the branch and runs Git. Builder commands should use local files and installed tools. They get isolated user configuration and a private scratch directory beside the checkout for temporary files and test caches. When a package script cannot spawn a child, run the installed test runner directly with equivalent project flags. Never disable a required check. The scratch directory is excluded from publication. Retain it with the private task folder until recovery or cleanup.
 
+Use an installed CLI supporting exec --output-schema. The trusted schema separates the command, passed and failed counts, summary, UI flag and optional blocker. The broker formats the evidence itself. Never put secrets into commands or evidence. The checks reject common sensitive patterns, but are not a general secret scanner. Shared macOS temporary locations and private configuration paths are explicitly denied. Only deploy a reviewed revision from the trusted source, never a public fork or a task worktree.
+
 The builder reports a fixed blocker code instead of returning an empty object. Check the decision, tool, permission, test or evidence named in the report. An explicit temporary failure gets one more builder attempt within the same claim only when Git sees no changes and no media is present. Existing work, decisions, malformed responses, unrecognized codes and protected changes stop the run. Raw child output and arbitrary blocker details are excluded from reports.
 
 ## Pair privately

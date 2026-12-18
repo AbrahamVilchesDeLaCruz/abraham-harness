@@ -12,6 +12,7 @@ import {
 } from 'node:fs';
 import { homedir } from 'node:os';
 import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 
 function check(ok, safeReason) {
@@ -109,6 +110,12 @@ function profile(tree, home, gitWrites = {}, scratch) {
   const nodeRoot = resolve(dirname(process.execPath), '..');
   const paths = {
     ':minimal': 'read',
+    '/private/tmp': 'none',
+    '/private/var/tmp': 'none',
+    [home + '/.config/factory-run']: 'none',
+    [home + '/.config/gh']: 'none',
+    [home + '/.ssh']: 'none',
+    [home + '/.codex/auth.json']: 'none',
     '/System/Library/OpenSSL': 'read',
     '/opt/homebrew': 'read',
     '/usr/local': 'read',
@@ -367,9 +374,9 @@ function instructions(job, failures) {
     'Use only offline locked dependencies and isolated checks. Never publish, deploy, edit Git metadata, access secrets, change permissions, or merge. The broker owns Git and PR operations.',
     'You are the implementation builder, not the coordinator. Git metadata is deliberately inaccessible. The broker validated origin, created this branch against the configured base, prepared dependencies, and handles all Git operations including diff, commit, reviews, CI and publication. Do not use Git or require a remote for local tests.',
     'Complete settled scope now. Follow project conventions. Record proportionate plans under .agents/plans as Markdown only when needed. Do not edit protected automation. If package scripts fail with spawn EPERM, run the installed test entry point directly with Node, the project flags and config, in-band. Use the private TMPDIR for caches. For documentation verify assertions with local file checks.',
-    'Never self-approve. Stop for unresolved human gates. For a blocker return only {"blocked":"decision"} or replace decision with dependency, permission, tests, evidence, transient or other. Use transient only before edits for a temporary tool failure.',
+    'Never self-approve. Stop for unresolved human gates. For a blocker set blocked to its matching category, strings empty, counts zero. Use transient only before edits for a temporary tool failure.',
     'For rendered UI put real before.png, after.png and flow.mp4 directly in this worktree root. Keep unrelated files unchanged.',
-    'On success return only JSON with summary (single English line, 5-140 characters), tests (actual command, passed and counts), ui (boolean). Plain text only, no Markdown, angle brackets, hashes or URLs.',
+    'On success set blocked to null, summary to a short English line (5-140 characters), ui to whether it renders UI, command to the actual successful local test invocation using relative paths, and passed and failed to the observed test counts. Never include machine paths, credentials, URLs, markup, hashes or log output. Never fabricate results.',
     JSON.stringify({ number: job.number, title: job.title, body: job.body, failedChecks: failures }),
   ].join('\n');
 }
@@ -396,6 +403,8 @@ function build(run, tree, home, job, failures, wt) {
           '--strict-config',
           '--ignore-user-config',
           '--ephemeral',
+          '--output-schema',
+          fileURLToPath(new URL('./builder.schema.json', import.meta.url)),
           ...profile(tree, home, {}, scratch),
           '-',
         ],
@@ -415,7 +424,7 @@ function build(run, tree, home, job, failures, wt) {
       result && typeof result === 'object' && !Array.isArray(result) && Object.keys(result).length,
       'Empty builder response. Check prerequisites and decision gates.',
     );
-    if (!Object.hasOwn(result, 'blocked')) return result;
+    if (result.blocked === null) return result;
     if (result.blocked !== 'transient' || attempt)
       check(false, blockers.get(result.blocked) ?? 'Unknown builder blocker. Inspect the task.');
     check(
@@ -426,18 +435,30 @@ function build(run, tree, home, job, failures, wt) {
 }
 
 function evidence(result, files, tree) {
-  const { summary, tests, ui } = result;
+  const { summary, command, passed, failed, ui } = result;
+  check(typeof ui === 'boolean', 'Missing UI evidence classification.');
   check(
-    typeof ui === 'boolean' &&
-      typeof summary === 'string' &&
-      /^[^<>\r\n#@]{5,140}$/.test(summary) &&
-      typeof tests === 'string' &&
-      tests.length <= 3000 &&
-      /\d/.test(tests) &&
-      /\b(pass(ed)?|success(ful)?)\b/i.test(tests) &&
-      !/[<>#`]|https?:|!\[/.test(tests),
-    'Missing concrete test evidence.',
+    typeof summary === 'string' && /^[^<>\r\n#@`]{5,140}$/.test(summary),
+    'Invalid evidence summary. Use one short plain text line.',
   );
+  check(
+    typeof command === 'string' &&
+      command.trim().length >= 3 &&
+      command.length <= 2900 &&
+      !/[<>#`\r\n]|https?:|!\[/i.test(command),
+    'Invalid evidence command. Report the test invocation only.',
+  );
+  check(
+    !/(?:\/Users\/|\/home\/|\/private\/|:\/\/|rf_[a-f0-9]{64}|gh[pousr]_|github_pat_|authorization:|bearer\s|(?:password|token|secret|api[_-]?key)\s*=)/i.test(
+      summary + ' ' + command,
+    ),
+    'Sensitive evidence rejected. Review local test output.',
+  );
+  check(
+    Number.isSafeInteger(passed) && passed > 0 && failed === 0,
+    'Invalid test counts. Reproduce the checks locally.',
+  );
+  const tests = command + ' passed ' + passed + ', failed 0';
   const rendered =
     ui || /(?:^|\/)(?:client|frontend|web|components)\/|\.(?:[jt]sx|html|vue|svelte|s?css)$/im.test(files);
   if (rendered)

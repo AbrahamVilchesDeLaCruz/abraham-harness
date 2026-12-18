@@ -540,6 +540,11 @@ export async function deliver(job, repositories, { run = execute, home = homedir
     const result = build(run, tree, home, job, failures, wt);
     verifyHead();
     wt('add', '-A', '--', '.', ...media.map((file) => ':(exclude)' + file));
+    if (round)
+      check(
+        wt('diff', '--cached', '--name-only', '--no-renames', '-z', parent),
+        'CI repair returned no changes. Inspect the failed checks on the existing PR.',
+      );
     const files = wt('diff', '--cached', '--name-only', '--no-renames', '-z', start)
       .split('\0')
       .filter(Boolean);

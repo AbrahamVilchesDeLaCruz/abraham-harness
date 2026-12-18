@@ -90,6 +90,14 @@ function fixture(t, options = {}) {
       }
       if (args[0] === 'commit') sha = (++rounds === 1 ? 'b' : 'c').repeat(40);
       if (args[0] === 'status' && options.dirty) return '?? unknown';
+      if (
+        options.emptyRepair &&
+        rounds &&
+        args[0] === 'diff' &&
+        args.includes('--cached') &&
+        args.includes(sha)
+      )
+        return '';
       if (args[0] === 'diff' && args.includes('--check')) return '';
       if (args[0] === 'diff' && options.renamed)
         return args.includes('--no-renames') && args.includes('-z') ? 'a\0.github/workflows/ci.yml\0' : 'a';
@@ -474,4 +482,12 @@ test('stop after one temporary retry and never leak child output', async (t) => 
   await g.once();
   assert.match(g.reports[0].reason, /Codex execution failed/);
   assert.doesNotMatch(g.reports[0].reason, /sensitive/);
+});
+
+test('a repair needs new changes beyond the previous published commit', async (t) => {
+  const f = fixture(t, { emptyRepair: true });
+  await f.once();
+  assert.match(f.reports[0].reason, /repair.*no changes/i);
+  assert.equal(f.calls.filter((c) => c[1] === 'commit').length, 1);
+  assert.equal(f.calls.filter((c) => c[1] === 'push').length, 1);
 });
